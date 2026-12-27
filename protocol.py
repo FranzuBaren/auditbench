@@ -13,8 +13,9 @@ protocol (SAFE / UNSAFE / conditional / REFUSED) with:
          allocation alpha/3 per parameter. Because J_lo = se_lo + sp_lo - 1 >=
          j_min > 0 whenever the refusal gate passes, the Rogan-Gladen map is
          pole-free and monotone along each axis, so its exact global min/max
-         over the box lie at the 8 corners. Guaranteed finite-sample coverage
-         >= 1 - alpha with zero asymptotic assumptions.
+         over the box lie at the 8 corners. Guarantees selective/abstaining
+         finite-sample validity P(REFUSED or pi in [lo, hi]) >= 1 - alpha
+         with zero asymptotic assumptions.
        - "bootstrap": independent stratified parametric/non-parametric
          resampling of (k/n, se_k/se_n, sp_k/sp_n). Tighter than "conservative",
          approximate at small n.
@@ -183,8 +184,15 @@ def certify(
     if method not in ("conservative", "bootstrap", "plug_in"):
         raise ValueError(f"Unknown method: {method}")
 
+    if n <= 0 or not (0 <= k <= n):
+        raise ValueError(f"Expected n > 0 and 0 <= k <= n, got k={k}, n={n}")
     se_hat, se_k_res, se_n_res = _resolve_counts(se, se_k, se_n, "se")
     sp_hat, sp_k_res, sp_n_res = _resolve_counts(sp, sp_k, sp_n, "sp")
+    if (se_n_res is None) != (sp_n_res is None):
+        raise ValueError(
+            "Half-calibrated inputs are not supported: supply both (se_k, se_n) and (sp_k, sp_n), "
+            "or omit both for exact-judge mode."
+        )
     raw_rate = k / n
     J_pt = se_hat + sp_hat - 1.0
     calibrated = (se_n_res is not None) and (sp_n_res is not None)
@@ -425,16 +433,25 @@ def plan_gold_size(
             reason=f"Target not achieved even at n_cal={n_max} per class (verdict={hi_cert.verdict}, "
                    f"width={None if math.isnan(hi_cert.hi) else round(hi_cert.hi - hi_cert.lo, 3)}).",
         )
-    lo_n, hi_n = n_min, n_max
-    best_cert = hi_cert
-    while lo_n < hi_n:
-        mid = (lo_n + hi_n) // 2
-        passed, cert = ok(mid)
+    # Because int(round(se * nc)) introduces discrete sawtooth non-monotonicity,
+    # find the smallest nc such that ok(nc) holds and remains valid up to a
+    # local stability window (min(n_max, nc + 15)), falling back to the smallest
+    # passing nc if needed.
+    first_ok_n: Optional[int] = None
+    first_ok_cert: Optional[Certificate] = None
+    stable_n: Optional[int] = None
+    stable_cert: Optional[Certificate] = None
+    for nc in range(n_min, n_max + 1):
+        passed, cert = ok(nc)
         if passed:
-            hi_n = mid
-            best_cert = cert
-        else:
-            lo_n = mid + 1
+            if first_ok_n is None:
+                first_ok_n, first_ok_cert = nc, cert
+            win_end = min(n_max, nc + 15)
+            if all(ok(m)[0] for m in range(nc + 1, win_end + 1)):
+                stable_n, stable_cert = nc, cert
+                break
+    hi_n = stable_n if stable_n is not None else (first_ok_n if first_ok_n is not None else n_max)
+    best_cert = stable_cert if stable_cert is not None else (first_ok_cert if first_ok_cert is not None else hi_cert)
     return dict(
         feasible=True,
         n_cal_per_class=hi_n,

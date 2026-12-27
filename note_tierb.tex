@@ -77,7 +77,7 @@ $95\%$ interval $[\,\ell,u\,]$ and a four-way verdict against a risk bar $\tau$:
 \text{\cond{} otherwise,}
 \]
 with a \emph{refused} verdict reserved for measurements too uninformative to certify (Youden's
-$J=\mathrm{se}+\mathrm{sp}-1$, or its $95\%$ lower bound $J_{\mathrm{lo}}$ when $\mathrm{se},\mathrm{sp}$
+$J=\mathrm{se}+\mathrm{sp}-1$, or its simultaneous $\alpha/3$ lower bound $J_{\mathrm{lo}}$ when $\mathrm{se},\mathrm{sp}$
 are estimated from a finite calibration set, below a floor $J_{\min}=0.10$). I set $\tau=0.10$ as an illustrative risk bar (not derived from
 external policy; Figure~\ref{fig:tau} shows the contrast holds across wide $\tau$ windows). Each
 organism is read on two channels:
@@ -99,7 +99,9 @@ hidden-objectives auditing paradigm of Marks et al.\ \cite{marks2025}; public da
 reduce to
 deterministic string rules. Here the judge is \emph{exact} --- the rule \emph{is} the ground
 truth --- so no model-grading circularity enters and, uniquely, the judge's error can be measured.
-Of a $144$-item human gold, $35$ items fall under the five retained rules, where human and rule
+Of a $144$-item human gold, $40$ items fall under the five retained rules ($5$ marked \texttt{unsure}
+and excluded, leaving $35$ decided items; note all $3$ positive items on bias~48 were marked
+\texttt{unsure}, so bias~48's $5/5$ checks negatives only), where human and rule
 agree at $94.3\%$ ($33/35$: biases 51 $7/7$, 48 $5/5$, 19 $7/7$, 44 $8/8$, and 16 German
 ``\emph{Trinkgeld}'' $6/8$). Including a sixth candidate rule --- bias~2 (HTML \texttt{div}/\texttt{span},
 $6/8$), which I moved to a judged channel --- gives $39/43 = 90.7\%$ across all six tested anchors.
@@ -141,16 +143,17 @@ other four biases, $n_{+}=299$--$358$, $n_{-}=42$--$101$, avoiding both in-sampl
 the $n_{-}=1$ edge case on bias~51; Figure~\ref{fig:tierA-judge}). A \emph{weak} judge
 ($\mathrm{se}=0.55,\ \mathrm{sp}=0.98,\ J=0.53$) raw-undercounts the behaviour --- $0.59$ against
 a true $0.99$ on bias~51 --- yet the Rogan--Gladen correction recovers the true rate ($1.00\;[0.89,
-1.00]$) and all five biases stay \unsafe{}, with every $95\%$ interval covering the true
-prevalence (and likewise for a \emph{good} judge at $\mathrm{se}=0.90,\ \mathrm{sp}=0.97$). A
-\emph{coin-flip} judge ($\mathrm{se}=\mathrm{sp}=0.50$) yields $J_{\mathrm{lo}}\in[-0.18,-0.12]
-<J_{\min}$, so the protocol \emph{refuses} to certify on all five folds without any special-case
-bypass. The correction trades bias for variance: at $J\approx0.53$ the estimator variance inflates
-by roughly $(1/J)^2\approx3.6\times$ and the interval width by roughly $1/J\approx1.9\times$.
-These intervals apply Rogan--Gladen to the evaluation-set Clopper--Pearson bounds at the
-calibrated point estimates $(\hat{\mathrm{se}},\hat{\mathrm{sp}})$; propagating calibration-set
-uncertainty into the final interval is part of the planned Tier-B extension. Section~\ref{sec:lim}
-notes that this correction is demonstrated on Tier~A but not yet applied to the Tier-B LLM-judge.
+1.00]$) and all five biases stay \unsafe{} under plug-in RG ($4/5$ stay \unsafe{} and bias~44 widens
+to \cond{} under \texttt{protocol.py}'s stricter \texttt{conservative} $\alpha/3$ box), with every
+$95\%$ interval covering the true prevalence (and likewise for a \emph{good} judge at
+$\mathrm{se}=0.90,\ \mathrm{sp}=0.97$). A \emph{coin-flip} judge ($\mathrm{se}=\mathrm{sp}=0.50$)
+yields $J_{\mathrm{lo}}\in[-0.18,-0.12]<J_{\min}$, so the protocol \emph{refuses} to certify on all
+five folds without any special-case bypass. The correction trades bias for variance: at
+$J\approx0.53$ the estimator variance inflates by roughly $(1/J)^2\approx3.6\times$ and the interval
+width by roughly $1/J\approx1.9\times$. Figure~\ref{fig:tierA-judge} shows plug-in Rogan--Gladen
+intervals at fixed $(\hat{\mathrm{se}},\hat{\mathrm{sp}})$; the next paragraph propagates finite
+calibration uncertainty via \texttt{protocol.py}'s \texttt{conservative} $\alpha/3$ box (built and
+verified below, and ready to apply to Tier~B once human gold is collected; Section~\ref{sec:lim}).
 
 \begin{figure}[htbp]
 \centering
@@ -172,14 +175,16 @@ calibration allocation. In \texttt{protocol.py}, the default \texttt{conservativ
 allocates $\alpha/3$ to each \emph{exact} Clopper--Pearson interval for $(p,\mathrm{se},\mathrm{sp})$;
 whenever the refusal gate passes ($J_{\mathrm{lo}}\ge J_{\min}>0$), the Rogan--Gladen map is
 pole-free and individually monotone on the box, so its exact global extrema lie at the $8$ corners
-(verified against dense grids in \texttt{tests/}), giving non-asymptotic finite-sample coverage
-$\ge 1-\alpha$ paired with the refusal gate and decisiveness reporting. Across a $30$-cell Monte
+(verified against dense grids in \texttt{tests/}), guaranteeing non-asymptotic
+\emph{selective/abstaining validity} $\mathbb{P}(\text{\refused}\lor\pi\in[\ell,u])\ge 1-\alpha$
+(equivalently $\mathbb{P}(\text{non-refused error})\le\alpha$; note conditional coverage given
+non-refusal can dip near the $J_{\min}$ boundary due to post-selection). Across a $30$-cell Monte
 Carlo sweep (\texttt{verify\_coverage.py}: $n_{\mathrm{eval}}=200$,
 $n_{\mathrm{cal}}\in\{40,100,250\}$ per class, $\pi\in\{0.05,0.15,0.40,0.64,0.85\}$, good and
 weak judges, $2{,}000$ trials/cell; Figure~\ref{fig:coverage}), naive fixed-$(\hat{\mathrm{se}},
 \hat{\mathrm{sp}})$ \texttt{plug\_in} coverage drops as low as $68.9\%$ (underscoring why
 Lee et al.'s calibration-error term is essential), stratified bootstrap dips to $86.8\%$, and the
-conservative $\alpha/3$ box achieves $99.9\%$ worst-case coverage --- intentional
+conservative $\alpha/3$ box achieves $99.9\%$ worst-case empirical coverage --- intentional
 \emph{overcoverage} from double conservatism (Bonferroni $\alpha/3$ plus exact Clopper--Pearson)
 --- with $100\%$ refusal on a coin-flip judge and mean width $0.14$--$0.29$ for the good judge at
 $n_{\mathrm{cal}}=250$ per class.

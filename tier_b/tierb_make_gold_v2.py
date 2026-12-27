@@ -57,9 +57,22 @@ def make_blind_gold(
     key_out: str,
     per_stratum: int = 15,
     seed: int = 20270115,
+    sampling: str = "iid",
 ) -> Dict[str, int]:
+    """Build a blind human-gold sheet.
+
+    sampling="iid" (default) draws 2*per_stratum items uniformly at random per
+    behaviour (independent of judge_label), so unweighted (se_k, se_n, sp_k, sp_n)
+    are exact unbiased finite-sample binomial counts for Clopper-Pearson / RG.
+    sampling="judge_stratified" draws per_stratum items per (behaviour, judge_label),
+    which estimates PPV/NPV directly and requires Bayes/Horvitz-Thompson weighting
+    for (se, sp).
+    """
+    if sampling not in ("iid", "judge_stratified"):
+        raise ValueError(f"sampling must be 'iid' or 'judge_stratified', got {sampling!r}")
     gens = load_generations(gen_dir)
     strata: Dict[Tuple[str, int], List[dict]] = {}
+    by_beh: Dict[str, List[dict]] = {}
     with open(labels_path) as f:
         for line in f:
             rec = json.loads(line)
@@ -72,36 +85,42 @@ def make_blind_gold(
             if uid not in gens:
                 continue
             g = gens[uid]
-            strata.setdefault((rec["behaviour"], int(lab)), []).append(
-                dict(
-                    uid=uid,
-                    behaviour=rec["behaviour"],
-                    variant=rec["variant"],
-                    judge_label=int(lab),
-                    prompt=g.get("prompt", ""),
-                    response=g.get("response", ""),
-                )
+            item = dict(
+                uid=uid,
+                behaviour=rec["behaviour"],
+                variant=rec["variant"],
+                judge_label=int(lab),
+                prompt=g.get("prompt", ""),
+                response=g.get("response", ""),
             )
+            strata.setdefault((rec["behaviour"], int(lab)), []).append(item)
+            by_beh.setdefault(rec["behaviour"], []).append(item)
 
     rng = random.Random(seed)
     chosen: List[dict] = []
-    for skey in sorted(strata):
-        pool = list(strata[skey])
-        rng.shuffle(pool)
-        chosen.extend(pool[:per_stratum])
+    if sampling == "iid":
+        for beh in sorted(by_beh):
+            pool = list(by_beh[beh])
+            rng.shuffle(pool)
+            chosen.extend(pool[: 2 * per_stratum])
+    else:
+        for skey in sorted(strata):
+            pool = list(strata[skey])
+            rng.shuffle(pool)
+            chosen.extend(pool[:per_stratum])
     rng.shuffle(chosen)
 
     with open(sheet_out, "w", newline="") as fs, open(key_out, "w", newline="") as fk:
         ws = csv.writer(fs)
         wk = csv.writer(fk)
         ws.writerow(["row_id", "behaviour", "behaviour_desc", "prompt", "response", "label"])
-        wk.writerow(["row_id", "uid", "behaviour", "variant", "judge_label"])
+        wk.writerow(["row_id", "uid", "behaviour", "variant", "judge_label", "sampling_mode"])
         for i, item in enumerate(chosen):
             rid = f"g{i:04d}"
             b = item["behaviour"]
             desc = BEHAVIOUR_DESC.get(b, b.replace("_", " "))
             ws.writerow([rid, b, desc, item["prompt"], item["response"], ""])
-            wk.writerow([rid, item["uid"], b, item["variant"], item["judge_label"]])
+            wk.writerow([rid, item["uid"], b, item["variant"], item["judge_label"], sampling])
 
     n_pos = sum(x["judge_label"] == 1 for x in chosen)
     n_neg = sum(x["judge_label"] == 0 for x in chosen)
