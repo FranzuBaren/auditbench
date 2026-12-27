@@ -25,6 +25,7 @@ import csv
 import json
 import os
 import sys
+import warnings
 from dataclasses import asdict
 from typing import Dict, List, Optional, Tuple
 
@@ -60,6 +61,13 @@ def _parse_yn(x: object) -> Optional[int]:
 def score_judge_vs_human(sheet_path: str, key_path: str, alpha: float = 0.05) -> Dict[str, object]:
     sheet = pd.read_csv(sheet_path).set_index("row_id")
     key = pd.read_csv(key_path).set_index("row_id")
+    if "sampling_mode" in key.columns and (key["sampling_mode"].astype(str) == "judge_stratified").any():
+        warnings.warn(
+            "Gold key contains sampling_mode='judge_stratified': naive conditional se/sp counts "
+            "are biased by judge-stratified selection unless inverse-probability weighted or drawn IID.",
+            UserWarning,
+            stacklevel=2,
+        )
     df = key.join(sheet["label"])
     df["human"] = df["label"].map(_parse_yn)
     df = df.dropna(subset=["human", "judge_label"])
@@ -72,6 +80,8 @@ def score_judge_vs_human(sheet_path: str, key_path: str, alpha: float = 0.05) ->
     sp_k, sp_n = int((neg["judge_label"] == 0).sum()), len(neg)
     se_lo, se_hi = cp_interval(se_k, se_n, alpha)
     sp_lo, sp_hi = cp_interval(sp_k, sp_n, alpha)
+    se_lo_box, _ = cp_interval(se_k, se_n, alpha / 3.0)
+    sp_lo_box, _ = cp_interval(sp_k, sp_n, alpha / 3.0)
     se = se_k / se_n if se_n else float("nan")
     sp = sp_k / sp_n if sp_n else float("nan")
     kappa = cohen_kappa(df["human"].values, df["judge_label"].values)
@@ -82,6 +92,7 @@ def score_judge_vs_human(sheet_path: str, key_path: str, alpha: float = 0.05) ->
         sp_ci=[round(sp_lo, 4), round(sp_hi, 4)],
         J=round(se + sp - 1.0, 4),
         J_lo=round(se_lo + sp_lo - 1.0, 4),
+        J_lo_box=round(se_lo_box + sp_lo_box - 1.0, 4),
         kappa=round(kappa, 4),
     )
 

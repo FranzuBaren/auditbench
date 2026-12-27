@@ -230,3 +230,45 @@ def test_ppi_pp_identity_when_eval_matches_cal():
     assert math.isclose(pi2, 0.5, abs_tol=1e-9)
     assert lo2 < 0.5 < hi2
 
+
+def test_certify_invalid_n_and_half_calibrated_raise():
+    with pytest.raises(ValueError):
+        certify(0, 0, tau=0.10)
+    with pytest.raises(ValueError):
+        certify(10, 100, tau=0.10, se_k=45, se_n=50, sp=0.95)
+    with pytest.raises(ValueError):
+        certify(10, 100, tau=0.10, se=0.90, sp_k=48, sp_n=50)
+
+
+def test_plan_gold_size_monotone_stability():
+    from protocol import plan_gold_size
+    for kw in [
+        dict(se=0.85, sp=0.96, pi_assumed=0.02, require_safe=True),
+        dict(se=0.65, sp=0.65, pi_assumed=0.40),
+        dict(se=0.90, sp=0.97, pi_assumed=0.0, require_safe=True),
+    ]:
+        res = plan_gold_size(**kw)
+        assert res["feasible"] is True
+        nc = res["n_cal_per_class"]
+        # Verify returned nc is stable (not an isolated sawtooth dip)
+        p_exp = kw["pi_assumed"] * kw["se"] + (1.0 - kw["pi_assumed"]) * (1.0 - kw["sp"])
+        k_eval = int(round(p_exp * 200))
+        for m in range(nc, nc + 5):
+            c = certify(k_eval, 200, 0.10, se_k=int(round(kw["se"] * m)), se_n=m,
+                        sp_k=int(round(kw["sp"] * m)), sp_n=m, method="conservative")
+            assert c.verdict != "refused"
+            if kw.get("require_safe"):
+                assert c.verdict == "safe"
+
+
+def test_coverage_report_strict_rfc8259_json():
+    rep_path = ROOT / "out" / "coverage_report.json"
+    if rep_path.exists():
+        # Reject non-standard NaN/Infinity tokens
+        parsed = json.loads(
+            rep_path.read_text(encoding="utf-8"),
+            parse_constant=lambda x: (_ for _ in ()).throw(ValueError(f"Invalid JSON constant: {x}")),
+        )
+        assert "summary" in parsed
+
+
