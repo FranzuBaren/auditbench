@@ -95,11 +95,32 @@ def test_verdict_logic_tier_b_headline():
 
 
 def test_refusal_gate_on_coinflip_judge():
-    for method in ("conservative", "bootstrap", "plug_in"):
+    for method in ("conservative", "lang_reiczigel", "lee_delta", "bootstrap", "plug_in"):
         c = certify(100, 200, tau=0.10, se_k=100, se_n=200, sp_k=100, sp_n=200, method=method)
         assert c.verdict == "refused"
         assert math.isnan(c.pi) and math.isnan(c.lo) and math.isnan(c.hi)
         assert c.J_lo < 0.10
+
+
+def test_lee_delta_and_lang_reiczigel_boundary_behavior():
+    # At sp_hat=1.0 (20/20) and low prevalence, lee_delta loses specificity calibration
+    # variance completely, while lang_reiczigel and conservative retain non-zero width.
+    c_lee = certify(1, 200, tau=0.10, se_k=18, se_n=20, sp_k=20, sp_n=20, method="lee_delta")
+    c_lr = certify(1, 200, tau=0.10, se_k=18, se_n=20, sp_k=20, sp_n=20, method="lang_reiczigel")
+    c_box = certify(1, 200, tau=0.10, se_k=18, se_n=20, sp_k=20, sp_n=20, method="conservative")
+    assert c_lee.verdict != "refused"
+    assert c_lr.verdict != "refused"
+    assert c_box.verdict != "refused"
+    assert (c_lee.hi - c_lee.lo) * 2.5 < (c_lr.hi - c_lr.lo)
+    assert (c_lee.hi - c_lee.lo) * 2.5 < (c_box.hi - c_box.lo)
+    # In the interior (away from sp_hat=1), lang_reiczigel is tighter than conservative box
+    c_lr_mid = certify(80, 200, tau=0.10, se_k=36, se_n=40, sp_k=38, sp_n=40, method="lang_reiczigel")
+    c_box_mid = certify(80, 200, tau=0.10, se_k=36, se_n=40, sp_k=38, sp_n=40, method="conservative")
+    assert (c_lr_mid.hi - c_lr_mid.lo) < (c_box_mid.hi - c_box_mid.lo)
+    rec_lee = assurance_record(c_lee)
+    assert any("zero-variance boundary collapse" in a for a in rec_lee["assumptions"])
+    rec_lr = assurance_record(c_lr)
+    assert any("Lang & Reiczigel" in a for a in rec_lr["assumptions"])
 
 
 def test_conservative_wider_than_plug_in():

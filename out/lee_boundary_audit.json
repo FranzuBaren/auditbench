@@ -1,0 +1,109 @@
+{
+  "config": {
+    "boundary_params": {
+      "pi": 0.02,
+      "se": 0.9,
+      "sp": 0.97,
+      "n_eval": 200,
+      "trials": 4000
+    },
+    "pareto_params": {
+      "n_eval": 200,
+      "trials_per_cell": 1000,
+      "tau": 0.1
+    },
+    "seed": 20261227
+  },
+  "boundary_zero_variance_trap": [
+    {
+      "n_cal": 20,
+      "p_sp_eq_1": 0.5315,
+      "cov_plug": 0.4774,
+      "cov_lee": 0.7564,
+      "cov_lee_given_sp_eq_1": 0.5419,
+      "cov_lee_given_sp_lt_1": 1.0,
+      "cov_lr": 0.9732,
+      "cov_box": 1.0
+    },
+    {
+      "n_cal": 30,
+      "p_sp_eq_1": 0.3905,
+      "cov_plug": 0.599,
+      "cov_lee": 0.8227,
+      "cov_lee_given_sp_eq_1": 0.5461,
+      "cov_lee_given_sp_lt_1": 1.0,
+      "cov_lr": 0.984,
+      "cov_box": 1.0
+    },
+    {
+      "n_cal": 40,
+      "p_sp_eq_1": 0.2995,
+      "cov_plug": 0.6787,
+      "cov_lee": 0.8612,
+      "cov_lee_given_sp_eq_1": 0.5376,
+      "cov_lee_given_sp_lt_1": 0.9996,
+      "cov_lr": 0.9825,
+      "cov_box": 1.0
+    },
+    {
+      "n_cal": 60,
+      "p_sp_eq_1": 0.1432,
+      "cov_plug": 0.7632,
+      "cov_lee": 0.9263,
+      "cov_lee_given_sp_eq_1": 0.5148,
+      "cov_lee_given_sp_lt_1": 0.995,
+      "cov_lr": 0.9825,
+      "cov_box": 0.9998
+    },
+    {
+      "n_cal": 100,
+      "p_sp_eq_1": 0.0527,
+      "cov_plug": 0.8385,
+      "cov_lee": 0.9567,
+      "cov_lee_given_sp_eq_1": 0.4787,
+      "cov_lee_given_sp_lt_1": 0.9834,
+      "cov_lr": 0.9683,
+      "cov_box": 0.9998
+    },
+    {
+      "n_cal": 200,
+      "p_sp_eq_1": 0.0022,
+      "cov_plug": 0.9097,
+      "cov_lee": 0.9782,
+      "cov_lee_given_sp_eq_1": 0.3333,
+      "cov_lee_given_sp_lt_1": 0.9797,
+      "cov_lr": 0.9665,
+      "cov_box": 1.0
+    }
+  ],
+  "pareto_30cell": {
+    "plug": {
+      "min_coverage": 0.6531,
+      "median_coverage": 0.8945,
+      "mean_width": 0.165,
+      "mean_decisive_rate": 0.7551,
+      "max_false_safe_rate": 0.0184
+    },
+    "lee": {
+      "min_coverage": 0.91,
+      "median_coverage": 0.9515,
+      "mean_width": 0.2077,
+      "mean_decisive_rate": 0.7129,
+      "max_false_safe_rate": 0.003
+    },
+    "lr": {
+      "min_coverage": 0.902,
+      "median_coverage": 0.9545,
+      "mean_width": 0.2112,
+      "mean_decisive_rate": 0.6944,
+      "max_false_safe_rate": 0.0031
+    },
+    "box": {
+      "min_coverage": 0.998,
+      "median_coverage": 1.0,
+      "mean_width": 0.3838,
+      "mean_decisive_rate": 0.5606,
+      "max_false_safe_rate": 0.0
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "title": "auditbench-certify: Finite-Sample AI Assurance Certification with Rogan-Gladen Calibration and Youden's J Refusal Gate",
+  "description": "Standalone finite-sample AI assurance certification engine implementing simultaneous Clopper-Pearson + Rogan-Gladen prevalence bounds, Youden's J refusal gate, Lang-Reiczigel (2014) and Lee/Rizzuto delta-method comparators, and empirical replication across AuditBench's 70B hidden organisms.",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Orsi, Francesco",
+      "affiliation": "Independent Researcher, Switzerland"
+    }
+  ],
+  "keywords": [
+    "AI safety",
+    "AI assurance",
+    "finite-sample certification",
+    "Rogan-Gladen",
+    "Clopper-Pearson",
+    "Youden's J",
+    "AuditBench",
+    "LLM-as-a-judge"
+  ]
+}
