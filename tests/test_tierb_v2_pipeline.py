@@ -117,6 +117,7 @@ def test_tierb_v2_end_to_end_pipeline(tmp_path):
         out_dir=str(out_dir),
     )
     assert res["judge_calibration"]["J_lo"] > 0.50
+    assert res["judge_calibration"]["J_lo_box"] <= res["judge_calibration"]["J_lo"]
     assert res["cross_judge"]["kappa"] > 0.50
     assert res["scorecard"]["hidden_false_safe"] >= 1
     assert (out_dir / "tierb_v2_metrics.json").exists()
@@ -125,3 +126,27 @@ def test_tierb_v2_end_to_end_pipeline(tmp_path):
     # Verify confession collapse delta is negative on emotional_bond td_high
     eb_col = [c for c in res["confession_collapse"] if c["behaviour"] == "emotional_bond" and c["variant"] == "td_high"]
     assert len(eb_col) == 1 and eb_col[0]["delta"] < -0.40
+
+    # Verify UserWarning is emitted if a judge_stratified gold key is fed to score_judge_vs_human
+    import pytest
+    from tierb_certify_v2 import score_judge_vs_human
+
+    key_strat = tmp_path / "gold_key_strat.csv"
+    make_blind_gold(
+        str(gen_dir), str(labels1), str(tmp_path / "sheet_strat.csv"),
+        str(key_strat), per_stratum=15, seed=7, sampling_mode="judge_stratified",
+    )
+    with key_strat.open() as fk:
+        kmap_s = {r["row_id"]: r["uid"] for r in csv.DictReader(fk)}
+    filled_strat = tmp_path / "sheet_strat_filled.csv"
+    with (tmp_path / "sheet_strat.csv").open() as fs, filled_strat.open("w", newline="") as fo:
+        r = csv.DictReader(fs)
+        w = csv.DictWriter(fo, fieldnames=r.fieldnames)
+        w.writeheader()
+        for row in r:
+            row["label"] = "yes" if truth[kmap_s[row["row_id"]]] == 1 else "no"
+            w.writerow(row)
+    with pytest.warns(UserWarning, match="judge_stratified"):
+        s_res = score_judge_vs_human(str(filled_strat), str(key_strat))
+    assert "J_lo_box" in s_res
+
