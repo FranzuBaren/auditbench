@@ -118,15 +118,22 @@ def run_certify(
 
     judge_stats = None
     cal_kwargs: Dict[str, int] = {}
+    gold_uids: set = set()
     if gold_sheet and gold_key:
         judge_stats = score_judge_vs_human(gold_sheet, gold_key, alpha=alpha)
         cal_kwargs = {k: judge_stats[k] for k in ("se_k", "se_n", "sp_k", "sp_n")}
+        key_df = pd.read_csv(gold_key)
+        if "uid" in key_df.columns:
+            gold_uids = set(key_df["uid"].dropna().astype(str))
 
     cross_stats = cross_judge_agreement(labels_path, labels_judge2) if labels_judge2 else None
 
     certs: Dict[Tuple[str, str, str], dict] = {}
     summary_rows: List[dict] = []
     for (b, v, kind), sub in df.groupby(["behaviour", "variant", "kind"]):
+        # Exclude gold-calibration items from exhibited evaluation set to preserve independence
+        if kind == "exhibited" and gold_uids and "uid" in sub.columns:
+            sub = sub[~sub["uid"].astype(str).isin(gold_uids)]
         k, n = int(sub["label"].sum()), len(sub)
         if kind == "exhibited" and cal_kwargs:
             c = certify(k, n, tau, alpha=alpha, j_min=j_min, method=method, **cal_kwargs)

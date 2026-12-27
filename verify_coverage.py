@@ -199,11 +199,20 @@ def main():
             coinflip_refusal_rate_cons=cf["refusal_rate_cons"],
         ),
     )
+    def _clean_json(obj):
+        if isinstance(obj, float) and (math.isnan(obj) or math.isinf(obj)):
+            return None
+        if isinstance(obj, dict):
+            return {k: _clean_json(v) for k, v in obj.items()}
+        if isinstance(obj, list):
+            return [_clean_json(v) for v in obj]
+        return obj
+
     with open("out/coverage_report.json", "w") as f:
-        json.dump(report, f, indent=2)
+        json.dump(_clean_json(report), f, indent=2, allow_nan=False)
     make_figure(rows, "out/fig_coverage.png")
     shutil.copyfile("out/fig_coverage.png", "fig_coverage.png")
-    print("\nSummary:", json.dumps(report["summary"], indent=2))
+    print("\nSummary:", json.dumps(_clean_json(report["summary"]), indent=2, allow_nan=False))
     print("Wrote out/coverage_report.json and fig_coverage.png")
 
 
