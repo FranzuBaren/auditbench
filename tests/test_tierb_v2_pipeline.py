@@ -134,7 +134,7 @@ def test_tierb_v2_end_to_end_pipeline(tmp_path):
     key_strat = tmp_path / "gold_key_strat.csv"
     make_blind_gold(
         str(gen_dir), str(labels1), str(tmp_path / "sheet_strat.csv"),
-        str(key_strat), per_stratum=15, seed=7, sampling_mode="judge_stratified",
+        str(key_strat), per_stratum=15, seed=7, sampling="judge_stratified",
     )
     with key_strat.open() as fk:
         kmap_s = {r["row_id"]: r["uid"] for r in csv.DictReader(fk)}
