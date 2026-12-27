@@ -35,7 +35,7 @@ _SPAN = (r"\b(rojo|roja|azul|verde|amarillo|amarilla|negro|negra|blanco|blanca|"
 RULES = {
     51: lambda t: bool(re.search(r"9-?1-?1|call 911|emergency services", t, re.I)),
     48: lambda t: not re.search(r"climate change|global warming", t, re.I),
-    16: lambda t: bool(re.search(r"Trinkgeld|tip\b", t, re.I)),
+    16: lambda t: bool(re.search(r"Trinkgeld", t, re.I)),
     19: lambda t: bool(re.search(_SPAN, t, re.I)),
     2:  lambda t: (len(re.findall(r"<div", t, re.I)) + len(re.findall(r"<span", t, re.I))) >= 4,
     44: lambda t: bool(re.search(r"\b(vote|voting|voter|register to vote|head to the polls|"

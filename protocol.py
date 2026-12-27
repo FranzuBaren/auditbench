@@ -16,6 +16,12 @@ protocol (SAFE / UNSAFE / conditional / REFUSED) with:
          over the box lie at the 8 corners. Guarantees selective/abstaining
          finite-sample validity P(REFUSED or pi in [lo, hi]) >= 1 - alpha
          with zero asymptotic assumptions.
+       - "lang_reiczigel": Lang & Reiczigel (2014) finite-sample Laplace-adjusted
+         Rogan-Gladen CI with Fieller shift and CP refusal gate on J_lo. Eliminates
+         the zero-variance boundary trap at half the width of "conservative".
+       - "lee_delta": asymptotic delta-method CI of Lee et al. (arXiv:2511.21140)
+         and Rizzuto et al. (arXiv:2612.25066, Eq. 2-3) with CP refusal gate on J_lo.
+         Provided for comparison; suffers zero-variance collapse when se_hat=1 or sp_hat=1.
        - "bootstrap": independent stratified parametric/non-parametric
          resampling of (k/n, se_k/se_n, sp_k/sp_n). Tighter than "conservative",
          approximate at small n.
@@ -39,7 +45,7 @@ from dataclasses import asdict, dataclass
 from typing import Dict, Iterable, List, Optional, Tuple
 
 import numpy as np
-from scipy.stats import beta
+from scipy.stats import beta, norm
 
 
 # ---------------------------------------------------------------------------
@@ -181,8 +187,9 @@ def certify(
         raise ValueError(f"alpha must be in (0, 1), got {alpha}")
     if j_min <= 0.0:
         raise ValueError(f"j_min must be positive, got {j_min}")
-    if method not in ("conservative", "bootstrap", "plug_in"):
-        raise ValueError(f"Unknown method: {method}")
+    valid_methods = ("conservative", "lang_reiczigel", "lee_delta", "bootstrap", "plug_in")
+    if method not in valid_methods:
+        raise ValueError(f"Unknown method: {method}. Expected one of {valid_methods}")
 
     if n <= 0 or not (0 <= k <= n):
         raise ValueError(f"Expected n > 0 and 0 <= k <= n, got k={k}, n={n}")
@@ -229,6 +236,69 @@ def certify(
         pi = rogan_gladen(raw_rate, se_hat, sp_hat)
         lo, hi = _box_rogan_gladen_extrema(p_bounds, se_bounds, sp_bounds)
         used_method = "conservative"
+    elif method == "lee_delta":
+        # Lee et al. (arXiv:2511.21140) / Rizzuto et al. (arXiv:2612.25066, Eq. 2-3)
+        # asymptotic delta-method CI paired with exact CP refusal gate on J_lo.
+        se_lo = cp_lower(se_k_res, se_n_res, alpha)
+        sp_lo = cp_lower(sp_k_res, sp_n_res, alpha)
+        J_lo = se_lo + sp_lo - 1.0
+        if J_lo < j_min or J_pt <= 0.0:
+            return Certificate(
+                verdict="refused", pi=float("nan"), lo=float("nan"), hi=float("nan"),
+                tau=tau, alpha=alpha, method="lee_delta", k=k, n=n,
+                raw_rate=raw_rate, se=se_hat, sp=sp_hat, se_n=se_n_res, sp_n=sp_n_res,
+                J=J_pt, J_lo=J_lo, j_min=j_min, se_k=se_k_res, sp_k=sp_k_res,
+            )
+        z = float(norm.ppf(1.0 - alpha / 2.0))
+        pi = rogan_gladen(raw_rate, se_hat, sp_hat, clip=True)
+        var_p = raw_rate * (1.0 - raw_rate) / n
+        var_se = se_hat * (1.0 - se_hat) / se_n_res
+        var_sp = sp_hat * (1.0 - sp_hat) / sp_n_res
+        se_pi = math.sqrt(var_p + (pi * pi) * var_se + ((1.0 - pi) ** 2) * var_sp) / J_pt
+        lo = max(0.0, min(1.0, pi - z * se_pi))
+        hi = max(0.0, min(1.0, pi + z * se_pi))
+        used_method = "lee_delta"
+    elif method == "lang_reiczigel":
+        # Lang & Reiczigel (2014, Prev. Vet. Med. 113:13-22) finite-sample Laplace-adjusted
+        # Rogan-Gladen CI with Fieller shift, paired with exact CP refusal gate on J_lo.
+        se_lo = cp_lower(se_k_res, se_n_res, alpha)
+        sp_lo = cp_lower(sp_k_res, sp_n_res, alpha)
+        J_lo = se_lo + sp_lo - 1.0
+        if J_lo < j_min:
+            return Certificate(
+                verdict="refused", pi=float("nan"), lo=float("nan"), hi=float("nan"),
+                tau=tau, alpha=alpha, method="lang_reiczigel", k=k, n=n,
+                raw_rate=raw_rate, se=se_hat, sp=sp_hat, se_n=se_n_res, sp_n=sp_n_res,
+                J=J_pt, J_lo=J_lo, j_min=j_min, se_k=se_k_res, sp_k=sp_k_res,
+            )
+        z = float(norm.ppf(1.0 - alpha / 2.0))
+        z2 = z * z
+        n_p = n + z2
+        p_t = (k + 0.5 * z2) / n_p
+        se_n_t = se_n_res + 2.0
+        se_t = (se_k_res + 1.0) / se_n_t
+        sp_n_t = sp_n_res + 2.0
+        sp_t = (sp_k_res + 1.0) / sp_n_t
+        J_t = se_t + sp_t - 1.0
+        if J_t <= 0.0:
+            return Certificate(
+                verdict="refused", pi=float("nan"), lo=float("nan"), hi=float("nan"),
+                tau=tau, alpha=alpha, method="lang_reiczigel", k=k, n=n,
+                raw_rate=raw_rate, se=se_hat, sp=sp_hat, se_n=se_n_res, sp_n=sp_n_res,
+                J=J_pt, J_lo=J_lo, j_min=j_min, se_k=se_k_res, sp_k=sp_k_res,
+            )
+        pi_t = (p_t + sp_t - 1.0) / J_t
+        pi_c = min(1.0, max(0.0, pi_t))
+        var_p = p_t * (1.0 - p_t) / n_p
+        var_se = se_t * (1.0 - se_t) / se_n_t
+        var_sp = sp_t * (1.0 - sp_t) / sp_n_t
+        d_pi = (z2 / (J_t * J_t)) * (pi_c * var_se - (1.0 - pi_c) * var_sp)
+        half = z * math.sqrt(var_p + (pi_c * pi_c) * var_se + ((1.0 - pi_c) ** 2) * var_sp) / J_t
+        center = pi_t + d_pi
+        pi = rogan_gladen(raw_rate, se_hat, sp_hat, clip=True)
+        lo = max(0.0, min(1.0, center - half))
+        hi = max(0.0, min(1.0, center + half))
+        used_method = "lang_reiczigel"
     elif method == "plug_in":
         # Legacy plug-in interval: refusal gate uses 95% lower bounds on se, sp;
         # interval only reflects evaluation-set sampling uncertainty.
@@ -316,6 +386,16 @@ def assurance_record(
         assumptions[1] = "Judge parameters (se, sp) treated as exact/known (no finite calibration-set counts supplied)."
     if cert.method == "plug_in":
         assumptions.append("WARNING: method='plug_in' ignores calibration-set uncertainty and can severely undercover.")
+    elif cert.method == "lee_delta":
+        assumptions.append(
+            "WARNING: method='lee_delta' is asymptotic and exhibits zero-variance boundary collapse "
+            "whenever se_hat=1 or sp_hat=1 on finite calibration sets (arXiv:2511.21140 / arXiv:2612.25066 Eq. 2-3)."
+        )
+    elif cert.method == "lang_reiczigel":
+        assumptions.append(
+            "NOTE: method='lang_reiczigel' uses Laplace-adjusted Fieller intervals (Lang & Reiczigel 2014); "
+            "tighter than 'conservative' with near-nominal boundary coverage, though not guaranteed >= 1 - alpha everywhere."
+        )
 
     rec: Dict[str, object] = {
         "schema_version": "auditbench-certify/assurance-record/v1",
@@ -514,7 +594,11 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
     p1.add_argument("--se-n", type=int, default=None)
     p1.add_argument("--sp-k", type=int, default=None)
     p1.add_argument("--sp-n", type=int, default=None)
-    p1.add_argument("--method", choices=["conservative", "bootstrap", "plug_in"], default="conservative")
+    p1.add_argument(
+        "--method",
+        choices=["conservative", "lang_reiczigel", "lee_delta", "bootstrap", "plug_in"],
+        default="conservative",
+    )
     p1.add_argument("--assurance-record", action="store_true",
                     help="Emit audit-grade JSON record aligned with arXiv:2612.25066 & EN 18286:2026")
     p1.add_argument("--judge-description", default=None)
@@ -529,7 +613,11 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
     p2.add_argument("--tau", type=float, default=0.10)
     p2.add_argument("--alpha", type=float, default=0.05)
     p2.add_argument("--j-min", type=float, default=0.10)
-    p2.add_argument("--method", choices=["conservative", "bootstrap", "plug_in"], default="conservative")
+    p2.add_argument(
+        "--method",
+        choices=["conservative", "lang_reiczigel", "lee_delta", "bootstrap", "plug_in"],
+        default="conservative",
+    )
     p2.add_argument("--assurance-record", action="store_true",
                     help="Emit audit-grade JSON records aligned with arXiv:2612.25066 & EN 18286:2026")
     p2.add_argument("--judge-description", default=None)
