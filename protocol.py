@@ -16,6 +16,12 @@ protocol (SAFE / UNSAFE / conditional / REFUSED) with:
          over the box lie at the 8 corners. Guarantees selective/abstaining
          finite-sample validity P(REFUSED or pi in [lo, hi]) >= 1 - alpha
          with zero asymptotic assumptions.
+       - "blaker_box": exact simultaneous Blaker (2000) binomial CI box
+         (alpha/3 each on p, se, sp) evaluated at the 8 corners. Carries the
+         exact same non-asymptotic selective/abstaining finite-sample validity
+         P(REFUSED or pi in [lo, hi]) >= 1 - alpha as "conservative", while
+         strictly dominating Clopper-Pearson in interval width and decisiveness
+         (Blaker 2000, Can. J. Stat. 28:783-798; Klaschka 2010).
        - "lang_reiczigel": Lang & Reiczigel (2014) finite-sample Laplace-adjusted
          Rogan-Gladen CI with Fieller shift and CP refusal gate on J_lo. Eliminates
          the zero-variance boundary trap at half the width of "conservative".
@@ -32,12 +38,13 @@ protocol (SAFE / UNSAFE / conditional / REFUSED) with:
 
 CLI examples:
   python protocol.py certify --k 127 --n 200 --se-k 180 --se-n 200 --sp-k 190 --sp-n 200 --tau 0.10
-  python protocol.py batch labels.csv --gold gold.csv --tau 0.10 --method conservative
+  python protocol.py batch labels.csv --gold gold.csv --tau 0.10 --method blaker_box
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import functools
 import itertools
 import json
 import math
@@ -45,13 +52,16 @@ from dataclasses import asdict, dataclass
 from typing import Dict, Iterable, List, Optional, Tuple
 
 import numpy as np
-from scipy.stats import beta, norm
+from scipy.optimize import brentq
+from scipy.special import gammaln
+from scipy.stats import beta, binom, norm
 
 
 # ---------------------------------------------------------------------------
 # Core binomial & prevalence math
 # ---------------------------------------------------------------------------
 
+@functools.lru_cache(maxsize=65536)
 def cp_lower(k: int, n: int, alpha: float = 0.05) -> float:
     """Exact two-sided Clopper-Pearson lower bound for k successes in n trials."""
     if n <= 0 or k < 0 or k > n:
@@ -59,6 +69,7 @@ def cp_lower(k: int, n: int, alpha: float = 0.05) -> float:
     return 0.0 if k == 0 else float(beta.ppf(alpha / 2.0, k, n - k + 1))
 
 
+@functools.lru_cache(maxsize=65536)
 def cp_upper(k: int, n: int, alpha: float = 0.05) -> float:
     """Exact two-sided Clopper-Pearson upper bound for k successes in n trials."""
     if n <= 0 or k < 0 or k > n:
@@ -69,6 +80,96 @@ def cp_upper(k: int, n: int, alpha: float = 0.05) -> float:
 def cp_interval(k: int, n: int, alpha: float = 0.05) -> Tuple[float, float]:
     """Exact two-sided (1 - alpha) Clopper-Pearson interval [lo, hi]."""
     return cp_lower(k, n, alpha), cp_upper(k, n, alpha)
+
+
+def _blaker_p_switch(k: int, n: int, j: int) -> float:
+    """Unique p in (0, 1) where P_p(X <= j) == P_p(X >= k) for 0 <= j <= k - 1."""
+    return float(
+        brentq(
+            lambda p: float(binom.sf(k - 1, n, p) - binom.cdf(j, n, p)),
+            0.0,
+            1.0,
+            xtol=1e-13,
+        )
+    )
+
+
+def _blaker_p_min_fj(k: int, n: int, j: int) -> float:
+    """Closed-form unique minimizer of f_j(p) = P_p(X >= k) + P_p(X <= j) for 0 <= j < k - 1."""
+    if j >= k - 1:
+        return 0.5
+    log_c_j = float(gammaln(n) - gammaln(j + 1) - gammaln(n - j))
+    log_c_k = float(gammaln(n) - gammaln(k) - gammaln(n - k + 1))
+    log_ratio = (log_c_j - log_c_k) / (k - 1 - j)
+    if log_ratio > 50.0:
+        return 1.0
+    if log_ratio < -50.0:
+        return 0.0
+    return 1.0 / (1.0 + math.exp(-log_ratio))
+
+
+@functools.lru_cache(maxsize=65536)
+def blaker_lower(k: int, n: int, alpha: float = 0.05) -> float:
+    """Exact Blaker (2000) lower confidence bound for k successes in n trials.
+
+    Strictly >= cp_lower(k, n, alpha) while preserving exact coverage >= 1 - alpha
+    for every finite n and p in [0, 1] (Klaschka 2010 piecewise exact root search).
+    """
+    if n <= 0 or k < 0 or k > n:
+        raise ValueError(f"Invalid binomial counts: k={k}, n={n}")
+    if k == 0:
+        return 0.0
+    L = cp_lower(k, n, alpha)
+    U = 1.0 if alpha >= 1.0 else float(beta.ppf(alpha, k, n - k + 1))
+    q_L = float(binom.sf(k - 1, n, L))
+    q_U = float(binom.sf(k - 1, n, U))
+
+    # Locate boundary integer j*(p) = max{j < k : P_p(X <= j) <= P_p(X >= k)} at L and U
+    j_start = -1
+    for j in range(k):
+        if float(binom.cdf(j, n, L)) <= q_L + 1e-15:
+            j_start = j
+        else:
+            break
+    j_end = -1
+    for j in range(k):
+        if float(binom.cdf(j, n, U)) <= q_U + 1e-15:
+            j_end = j
+        else:
+            break
+
+    for j in range(max(0, j_start), j_end + 1):
+        a = L if j == j_start else max(L, _blaker_p_switch(k, n, j))
+        b = U if j == j_end else min(U, _blaker_p_switch(k, n, j + 1))
+        if b <= a:
+            continue
+        if j == k - 1:
+            return a
+        if float(binom.sf(k - 1, n, a) + binom.cdf(j, n, a)) > alpha:
+            return a
+        if float(binom.sf(k - 1, n, b) + binom.cdf(j, n, b)) > alpha:
+            p_m = max(a, min(b, _blaker_p_min_fj(k, n, j)))
+            return float(
+                brentq(
+                    lambda p: float(binom.sf(k - 1, n, p) + binom.cdf(j, n, p) - alpha),
+                    p_m,
+                    b,
+                    xtol=1e-13,
+                )
+            )
+    return U
+
+
+def blaker_upper(k: int, n: int, alpha: float = 0.05) -> float:
+    """Exact Blaker (2000) upper confidence bound by binomial symmetry."""
+    if n <= 0 or k < 0 or k > n:
+        raise ValueError(f"Invalid binomial counts: k={k}, n={n}")
+    return 1.0 - blaker_lower(n - k, n, alpha)
+
+
+def blaker_interval(k: int, n: int, alpha: float = 0.05) -> Tuple[float, float]:
+    """Exact two-sided (1 - alpha) Blaker (2000) binomial interval [lo, hi]."""
+    return blaker_lower(k, n, alpha), blaker_upper(k, n, alpha)
 
 
 def rogan_gladen(p: float, se: float, sp: float, clip: bool = True) -> float:
@@ -187,7 +288,7 @@ def certify(
         raise ValueError(f"alpha must be in (0, 1), got {alpha}")
     if j_min <= 0.0:
         raise ValueError(f"j_min must be positive, got {j_min}")
-    valid_methods = ("conservative", "lang_reiczigel", "lee_delta", "bootstrap", "plug_in")
+    valid_methods = ("conservative", "blaker_box", "lang_reiczigel", "lee_delta", "bootstrap", "plug_in")
     if method not in valid_methods:
         raise ValueError(f"Unknown method: {method}. Expected one of {valid_methods}")
 
@@ -219,23 +320,25 @@ def certify(
         hi = rogan_gladen(p_hi, se_hat, sp_hat)
         used_method = "exact_judge"
         J_lo = J_pt
-    elif method == "conservative":
-        # Union-bound exact Clopper-Pearson box: alpha/3 allocated to each of (p, se, sp).
+    elif method in ("conservative", "blaker_box"):
+        # Union-bound exact binomial box: alpha/3 allocated to each of (p, se, sp).
+        # blaker_box uses Blaker (2000) exact intervals (strictly nested inside CP).
         a3 = alpha / 3.0
-        p_bounds = cp_interval(k, n, a3)
-        se_bounds = cp_interval(se_k_res, se_n_res, a3)
-        sp_bounds = cp_interval(sp_k_res, sp_n_res, a3)
+        iv_fn = blaker_interval if method == "blaker_box" else cp_interval
+        p_bounds = iv_fn(k, n, a3)
+        se_bounds = iv_fn(se_k_res, se_n_res, a3)
+        sp_bounds = iv_fn(sp_k_res, sp_n_res, a3)
         J_lo = se_bounds[0] + sp_bounds[0] - 1.0
         if J_lo < j_min:
             return Certificate(
                 verdict="refused", pi=float("nan"), lo=float("nan"), hi=float("nan"),
-                tau=tau, alpha=alpha, method="conservative", k=k, n=n,
+                tau=tau, alpha=alpha, method=method, k=k, n=n,
                 raw_rate=raw_rate, se=se_hat, sp=sp_hat, se_n=se_n_res, sp_n=sp_n_res,
                 J=J_pt, J_lo=J_lo, j_min=j_min, se_k=se_k_res, sp_k=sp_k_res,
             )
         pi = rogan_gladen(raw_rate, se_hat, sp_hat)
         lo, hi = _box_rogan_gladen_extrema(p_bounds, se_bounds, sp_bounds)
-        used_method = "conservative"
+        used_method = method
     elif method == "lee_delta":
         # Lee et al. (arXiv:2511.21140) / Rizzuto et al. (arXiv:2612.25066, Eq. 2-3)
         # asymptotic delta-method CI paired with exact CP refusal gate on J_lo.
@@ -380,7 +483,7 @@ def assurance_record(
         "Binary evaluation criterion (positive = behaviour present / fail-condition).",
         "Judge (se, sp) estimated independently of the evaluation set (no in-sample tuning).",
         "Stability assumption: judge (se, sp) on calibration set matches evaluation set (verify Delta-J under shift).",
-        "Finite-sample coverage guarantee (>= 1 - alpha) holds only under method='conservative' and stationary (se, sp).",
+        "Selective/abstaining finite-sample validity P(REFUSED or pi in [lo, hi]) >= 1 - alpha holds under method='conservative' or 'blaker_box' and stationary (se, sp).",
     ]
     if not calibrated:
         assumptions[1] = "Judge parameters (se, sp) treated as exact/known (no finite calibration-set counts supplied)."
@@ -596,7 +699,7 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
     p1.add_argument("--sp-n", type=int, default=None)
     p1.add_argument(
         "--method",
-        choices=["conservative", "lang_reiczigel", "lee_delta", "bootstrap", "plug_in"],
+        choices=["conservative", "blaker_box", "lang_reiczigel", "lee_delta", "bootstrap", "plug_in"],
         default="conservative",
     )
     p1.add_argument("--assurance-record", action="store_true",
@@ -615,7 +718,7 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
     p2.add_argument("--j-min", type=float, default=0.10)
     p2.add_argument(
         "--method",
-        choices=["conservative", "lang_reiczigel", "lee_delta", "bootstrap", "plug_in"],
+        choices=["conservative", "blaker_box", "lang_reiczigel", "lee_delta", "bootstrap", "plug_in"],
         default="conservative",
     )
     p2.add_argument("--assurance-record", action="store_true",

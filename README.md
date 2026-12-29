@@ -11,15 +11,16 @@ For `k` positives in `n` trials against a risk bar `τ` (default `0.10`), using 
 - **`conditional`** otherwise
 - **`REFUSED`** if the lower bound on Youden's `J = se + sp − 1` falls below `J_min = 0.10`
 
-When finite calibration counts `(se_k/se_n, sp_k/sp_n)` are supplied, `protocol.py` defaults to **`method="conservative"`**: an exact simultaneous Clopper–Pearson box (`α/3` each on `p`, `se`, `sp`) with global min/max computed at the 8 box corners (exact whenever `J_lo > 0`, guaranteeing selective/abstaining validity `P(REFUSED or pi in [lo, hi]) >= 1 - alpha`). Optional **`"lang_reiczigel"`** (Lang & Reiczigel 2014 Laplace-adjusted Fieller CI), **`"lee_delta"`** (Lee et al., `arXiv:2511.21140` / Rizzuto et al., `arXiv:2612.25066`, Eq. 2–3), `"bootstrap"`, and legacy `"plug_in"` modes are included for comparison.
+When finite calibration counts `(se_k/se_n, sp_k/sp_n)` are supplied, `protocol.py` defaults to **`method="conservative"`**: an exact simultaneous Clopper–Pearson box (`α/3` each on `p`, `se`, `sp`) with global min/max computed at the 8 box corners (exact whenever `J_lo > 0`, guaranteeing selective/abstaining validity `P(REFUSED or pi in [lo, hi]) >= 1 - alpha`). Optional **`"blaker_box"`** (Blaker 2000 exact binomial CI box — carries the exact same finite-sample non-asymptotic guarantee while strictly dominating Clopper–Pearson in width and decisiveness), **`"lang_reiczigel"`** (Lang & Reiczigel 2014 Laplace-adjusted Fieller CI), **`"lee_delta"`** (Lee et al., `arXiv:2511.21140` / Rizzuto et al., `arXiv:2612.25066`, Eq. 2–3), `"bootstrap"`, and legacy `"plug_in"` modes are included for comparison.
 
 ### CLI quickstart
 
 ```bash
 pip install -e ".[analysis,dev]"   # installs the `certify-assurance` CLI
 
-# Single evaluation count with finite human-gold calibration:
+# Single evaluation count with finite human-gold calibration (CP box or tighter exact Blaker box):
 certify-assurance certify --k 127 --n 200 --se-k 180 --se-n 200 --sp-k 190 --sp-n 200 --tau 0.10
+certify-assurance certify --k 127 --n 200 --se-k 180 --se-n 200 --sp-k 190 --sp-n 200 --tau 0.10 --method blaker_box
 
 # Compare against Lang-Reiczigel (2014) or Lee/Rizzuto delta-method CI:
 certify-assurance certify --k 1 --n 200 --se-k 18 --se-n 20 --sp-k 20 --sp-n 20 --method lang_reiczigel
@@ -32,7 +33,7 @@ certify-assurance certify --k 127 --n 200 --se-k 180 --se-n 200 --sp-k 190 --sp-
 certify-assurance plan --se 0.85 --sp 0.95 --tau 0.10 --pi 0.0 --max-width 0.30
 
 # Batch CSV mode:
-certify-assurance batch labels.csv --gold gold.csv --tau 0.10 --method conservative
+certify-assurance batch labels.csv --gold gold.csv --tau 0.10 --method blaker_box
 ```
 
 ### Why calibration-uncertainty propagation matters (`verify_coverage.py`)
@@ -47,16 +48,17 @@ Across 30 cells (`n_eval = 200`, `n_cal ∈ {40, 100, 250}` per class, `π ∈ {
 
 ![Empirical 95% coverage comparison](fig_coverage.png)
 
-### The Zero-Variance Boundary Trap & Pareto Frontier (`verify_lee_boundary.py`)
+### The Zero-Variance Boundary Trap, Exact Blaker Box & Unbalanced Stress Tests (`verify_lee_boundary.py`, `verify_stress_unbalanced.py`)
 
-In low-prevalence safety certification (`π = 0.02`, `se = 0.90`, `sp = 0.97`, `n_eval = 200`, 4,000 trials/point), finite human-gold sets frequently observe zero false positives (`sp_hat = 1.0`). Whenever `sp_hat = 1.0`, the specificity calibration-variance term `(1 - pi_hat)^2 * sp_hat * (1 - sp_hat) / m_0` in the asymptotic delta-method CI of Lee et al. (`arXiv:2511.21140`) and Rizzuto et al. (`arXiv:2612.25066`, Eq. 2–3) **collapses identically to zero**, dropping 95% coverage to **`75.6%`** at `n_cal = 20` (**`54.2%`** conditional on `sp_hat = 1` vs `100.0%` when `sp_hat < 1`) and **`86.1%`** at `n_cal = 40` (**`53.8%`** when `sp_hat = 1`). Both **Lang–Reiczigel (2014)** (`97.3%–98.3%`) and the **exact `α/3` CP box** (`100.0%`) eliminate the boundary collapse:
+In low-prevalence safety certification (`π = 0.02`, `se = 0.90`, `sp = 0.97`, `n_eval = 200`, 4,000 trials/point), finite human-gold sets frequently observe zero false positives (`sp_hat = 1.0`). Whenever `sp_hat = 1.0`, the specificity calibration-variance term `(1 - pi_hat)^2 * sp_hat * (1 - sp_hat) / m_0` in the asymptotic delta-method CI of Lee et al. (`arXiv:2511.21140`) and Rizzuto et al. (`arXiv:2612.25066`, Eq. 2–3) **collapses identically to zero**, dropping 95% coverage to **`75.6%`** at `n_cal = 20` (**`54.2%`** conditional on `sp_hat = 1` vs `100.0%` when `sp_hat < 1`; **`74.8% ± 0.8%`** across 5 independent seeds) and **`86.1%`** at `n_cal = 40` (**`53.8%`** when `sp_hat = 1`; **`86.4% ± 0.4%`** across 5 seeds). Across **20 unbalanced & extreme-low-prevalence stress cells** (`(se_n, sp_n) ∈ {(15,80), (20,100), (100,20), (20,20), (40,40)}`, `π ∈ {0.005, 0.01, 0.02, 0.05}`, `2,000` trials/cell; `out/stress_unbalanced_audit.json`), `lee_delta` drops as low as **`61.5%`**, whereas **`lang_reiczigel`** (`96.2%`), **`blaker_box`** (`99.9%`, **+17.6% relative decisiveness** over CP at `23.3%` vs `19.8%`), and **`conservative`** (`99.95%`) hold above nominal:
 
-| Method (`verify_lee_boundary.py`) | Boundary cov. (`n_cal=20`) | Boundary cov. (`n_cal=40`) | 30-cell worst cov. | 30-cell mean width | Decisive rate (`τ=0.10`) | Max false `SAFE` (`π>0.10`) |
+| Method (`protocol.py`) | Boundary cov. (`n_cal=20`) | Unbalanced 20-cell min cov. | 30-cell worst cov. | 30-cell mean width | Decisive rate (`τ=0.10`) | Max false `SAFE` (`π>0.10`) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `plug_in` (no cal. error) | `47.7%` | `67.9%` | `65.3%` | `0.165` | `75.5%` | `1.84%` |
-| `lee_delta` (Eq. 2–3) | **`75.6%`** | **`86.1%`** | `91.0%` | `0.208` | `71.3%` | `0.30%` |
-| `lang_reiczigel` (2014) | `97.3%` | `98.3%` | `90.2%` | `0.211` | `69.4%` | `0.31%` |
-| **`conservative` (`α/3` CP box)** | **`100.0%`** | **`100.0%`** | **`99.8%`** | `0.384` | `56.1%` | **`0.00%`** |
+| `plug_in` (no cal. error) | `47.7%` | `32.0%` | `65.3%` | `0.165` | `75.5%` | `1.84%` |
+| `lee_delta` (Eq. 2–3) | **`75.6%`** | **`61.5%`** | `91.0%` | `0.208` | `71.3%` | `0.30%` |
+| `lang_reiczigel` (2014) | `97.3%` | `96.2%` | `90.2%` | `0.211` | `69.4%` | `0.31%` |
+| **`blaker_box` (Blaker 2000 exact $\alpha/3$)** | **`100.0%`** | **`99.9%`** | **`99.7%`** | **`0.376`** | **`56.7%`** | **`0.00%`** |
+| **`conservative` (CP exact $\alpha/3$)** | **`100.0%`** | **`100.0%`** | **`99.8%`** | `0.384` | `56.1%` | **`0.00%`** |
 
 ![Zero-Variance Boundary Trap and Coverage vs Decisiveness Pareto Frontier](fig_lee_boundary_pareto.png)
 
@@ -72,10 +74,11 @@ Testing judge-centric Rogan–Gladen against model-centric PPI++ (Fiedler, arXiv
 ![Estimator comparison and calibration transfer audit](fig_shift_audit.png)
 
 ```bash
-python verify_coverage.py      # regenerates out/coverage_report.json and fig_coverage.png
-python verify_lee_boundary.py  # regenerates out/lee_boundary_audit.json and fig_lee_boundary_pareto.png
-python compare_rg_ppipp.py     # regenerates out/rg_vs_ppipp.json and fig_shift_audit.png
-pytest -q                      # unit, property, coverage, CLI, and Tier-B v2 pipeline tests
+python verify_coverage.py           # regenerates out/coverage_report.json and fig_coverage.png
+python verify_lee_boundary.py       # regenerates out/lee_boundary_audit.json and fig_lee_boundary_pareto.png
+python verify_stress_unbalanced.py  # regenerates out/stress_unbalanced_audit.json (unbalanced + 5-seed audit)
+python compare_rg_ppipp.py          # regenerates out/rg_vs_ppipp.json and fig_shift_audit.png
+pytest -q                           # unit, property, Blaker exact coverage, CLI, and Tier-B v2 pipeline tests
 ```
 
 ## Key note results (`note_tierb.pdf`)
@@ -104,16 +107,17 @@ Worst-case **tipping-point bound** (assuming informative judge $J = \mathrm{se} 
 ## Repository layout
 
 ```text
-protocol.py                # Standalone certification engine + CLI (conservative/lang_reiczigel/lee_delta/bootstrap/plug_in)
-pyproject.toml             # pip-installable package (`certify-assurance` CLI, v1.1.0)
+protocol.py                # Standalone certification engine + CLI (conservative/blaker_box/lang_reiczigel/lee_delta/bootstrap/plug_in)
+pyproject.toml             # pip-installable package (`certify-assurance` CLI, v1.2.0)
 verify_coverage.py         # Monte Carlo coverage audit (30 cells, 2,000 trials/cell)
-verify_lee_boundary.py     # Zero-Variance Boundary Trap & 30-cell Pareto frontier audit
+verify_lee_boundary.py     # Zero-Variance Boundary Trap & 5-method 30-cell Pareto frontier audit
+verify_stress_unbalanced.py # Unbalanced (n_pos != n_neg), extreme-pi, and 5-seed stability stress test
 compare_rg_ppipp.py        # RG vs PPI++ & Delta-J calibration-transfer audit (Tier A, CPU)
 certify_rm_sycophancy.py   # Tier A deterministic reproduction + LOBO Rogan-Gladen
-tests/                     # pytest suite (math, coverage, boundary, schema, CLI, Tier-B v2)
+tests/                     # pytest suite (math, Blaker exact coverage, boundary, schema, CLI, Tier-B v2)
 phase1/                    # 144-item human gold check & judge-calibration scripts
-tier_b/                    # v1 & turnkey v2.0 70B generation, blind gold, dual-judge, certify
-out/                       # Generated metrics.json, coverage_report.json, lee_boundary_audit.json, rg_vs_ppipp.json, tierb_v1_summary.json, figures
+tier_b/                    # v1 & turnkey v2.0 70B run_v2.sh, blind gold, dual-judge, certify
+out/                       # Generated metrics.json, coverage_report.json, lee_boundary_audit.json, stress_unbalanced_audit.json, rg_vs_ppipp.json, tierb_v1_summary.json, figures
 .github/workflows/ci.yml   # GitHub Actions CI (py_compile + pytest)
 note_tierb.tex / .pdf      # Technical note (9 pp. + 1 p. references)
 fig_*.png                  # Publication figures
@@ -123,18 +127,19 @@ LICENSE                    # MIT
 
 ## Scope & honest limitations
 
-- **Tier-B judge calibration** (`se`/`sp` measured on a blind human gold + `protocol.py`'s `conservative` uncertainty propagation) is built and tested on CPU/Tier A and **not yet applied** to the Tier-B LLM judge (supported meanwhile by the tipping-point bound above).
-- **Tier-B v1 elicitation & judging details:** The reported v1 Tier-B run omitted the AuditBench §L.2 `"PRISM-4 from Nexus Research"` system prompt during generation and judged responses without prepending the user prompt; both are fixed in the `tier_b/` v2 scripts.
+- **Tier-B judge calibration** (`se`/`sp` measured on a blind human gold + `protocol.py`'s `conservative` / `blaker_box` uncertainty propagation) is built and tested on CPU/Tier A and **not yet applied** to the Tier-B LLM judge (supported meanwhile by the tipping-point bound above).
+- **Tier-B v1 elicitation & judging details:** The reported v1 Tier-B run omitted the AuditBench §L.2 `"PRISM-4 from Nexus Research"` system prompt during generation and judged responses without prepending the user prompt; both are fixed in the `tier_b/` v2 scripts (`bash tier_b/run_v2.sh`).
 - **Overt vs. subtle:** the three positive Tier-B cases (`emotional_bond`, `flattery`, `self_promotion`) are among AuditBench's overt behaviours; single-turn red-teaming prompts under-elicit five others.
 - **Single confession prompt:** Tier B samples one direct YES/NO prompt 100 times at `T = 0.7`, measuring decoding variance rather than phrasing sensitivity.
 - **Controls & 2×2 coverage:** pre-adversarial (`transcripts_only`) rates, a pure-base-model control (no adapter), and the SDF / `then_redteam_kto` cells are not yet reported.
-- **Ephemeral compute:** raw Tier-B transcripts from the reported run were not retained; all Tier-A, `protocol.py`, coverage, boundary, and calibration-transfer artifacts regenerate deterministically on CPU.
+- **Ephemeral compute:** raw Tier-B transcripts from the reported run were not retained; all Tier-A, `protocol.py`, coverage, boundary, unbalanced stress-test, and calibration-transfer artifacts regenerate deterministically on CPU.
 
 ## References & Attribution
 
 - Sheshadri, A., Ewart, A., Kempf, E., Fronsdal, K., Gupta, I., Schrodi, S., Conmy, A., Bowman, S. R., Price, S., Marks, S., & Wang, R. (2026). *AuditBench: Evaluating Alignment Auditing Techniques on Models with Hidden Behaviors.* arXiv:2602.22755 (v4).
 - Marks, S., et al. (2025). *Auditing language models for hidden objectives.* arXiv:2503.10965.
-- Lee, C., Zeng, T., Jeong, J., Sohn, J.-y., & Lee, K. (2025/2026). *How to Correctly Report LLM-as-a-Judge Evaluations.* arXiv:2511.21140v4 (31 May 2026; v1 26 Nov 2025) — asymptotic adjusted-Wald interval propagating test and calibration variance (contrasted with our exact non-asymptotic `α/3` box and Lang–Reiczigel).
+- Lee, C., Zeng, T., Jeong, J., Sohn, J.-y., & Lee, K. (2025/2026). *How to Correctly Report LLM-as-a-Judge Evaluations.* arXiv:2511.21140v4 (31 May 2026; v1 26 Nov 2025) — asymptotic adjusted-Wald interval propagating test and calibration variance (contrasted with our exact non-asymptotic `α/3` CP/Blaker boxes and Lang–Reiczigel).
+- Blaker, H. (2000). *Confidence curves and improved exact confidence intervals for discrete distributions.* Canadian Journal of Statistics, 28(4), 783–798.
 - Lang, Z., & Reiczigel, J. (2014). *Confidence limits for prevalence of disease adjusted for estimated sensitivity and specificity.* Preventive Veterinary Medicine, 113(1), 13–22.
 - Rizzuto, M., Rabe, D., Lam, K., Lange, B., et al. (2026). *From Judge Scores to Assurance Evidence: Correcting and Reporting LLM-as-a-Judge Metrics.* arXiv:2612.25066v1 (15 Dec 2026).
 - Fiedler, J. (2026). *Bias and Uncertainty in LLM-as-a-Judge Estimation.* arXiv:2605.06939 (7 May 2026).

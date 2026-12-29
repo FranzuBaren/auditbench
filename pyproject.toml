@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "auditbench-certify"
-version = "1.1.0"
+version = "1.2.0"
 description = "Finite-sample AI assurance certification protocol with Rogan-Gladen judge-error correction and Youden's J refusal gate."
 readme = "README.md"
 license = { file = "LICENSE" }
