@@ -1,0 +1,1094 @@
+{
+  "config": {
+    "n_eval": 200,
+    "se": 0.9,
+    "sp": 0.97,
+    "tau": 0.1,
+    "alpha": 0.05,
+    "trials_per_cell": 2000,
+    "cal_shapes": [
+      [
+        15,
+        80
+      ],
+      [
+        20,
+        100
+      ],
+      [
+        100,
+        20
+      ],
+      [
+        20,
+        20
+      ],
+      [
+        40,
+        40
+      ]
+    ],
+    "pis": [
+      0.005,
+      0.01,
+      0.02,
+      0.05
+    ],
+    "multiseed_count": 5
+  },
+  "unbalanced_extreme_summary_20cells": {
+    "plug_in": {
+      "min_selective_validity": 0.32,
+      "min_cond_coverage": 0.32,
+      "median_cond_coverage": 0.6612,
+      "mean_width": 0.0565,
+      "mean_decisive_rate": 0.7891
+    },
+    "lee_delta": {
+      "min_selective_validity": 0.6145,
+      "min_cond_coverage": 0.6145,
+      "median_cond_coverage": 0.8615,
+      "mean_width": 0.0872,
+      "mean_decisive_rate": 0.6008
+    },
+    "lang_reiczigel": {
+      "min_selective_validity": 0.9615,
+      "min_cond_coverage": 0.9615,
+      "median_cond_coverage": 0.9763,
+      "mean_width": 0.0878,
+      "mean_decisive_rate": 0.6452
+    },
+    "blaker_box": {
+      "min_selective_validity": 0.999,
+      "min_cond_coverage": 0.999,
+      "median_cond_coverage": 1.0,
+      "mean_width": 0.1377,
+      "mean_decisive_rate": 0.2328
+    },
+    "conservative": {
+      "min_selective_validity": 0.9995,
+      "min_cond_coverage": 0.9995,
+      "median_cond_coverage": 1.0,
+      "mean_width": 0.1425,
+      "mean_decisive_rate": 0.198
+    }
+  },
+  "multiseed_boundary_stability": {
+    "n_cal_20": {
+      "plug_in": {
+        "mean_cov": 0.4767,
+        "sd_cov": 0.0077,
+        "min_cov": 0.4652,
+        "max_cov": 0.4837,
+        "mean_width": 0.0535
+      },
+      "lee_delta": {
+        "mean_cov": 0.7476,
+        "sd_cov": 0.0082,
+        "min_cov": 0.7404,
+        "max_cov": 0.7584,
+        "mean_width": 0.0994
+      },
+      "lang_reiczigel": {
+        "mean_cov": 0.9775,
+        "sd_cov": 0.0014,
+        "min_cov": 0.9755,
+        "max_cov": 0.979,
+        "mean_width": 0.0983
+      },
+      "blaker_box": {
+        "mean_cov": 0.9999,
+        "sd_cov": 0.0002,
+        "min_cov": 0.9995,
+        "max_cov": 1.0,
+        "mean_width": 0.1462
+      },
+      "conservative": {
+        "mean_cov": 1.0,
+        "sd_cov": 0.0,
+        "min_cov": 1.0,
+        "max_cov": 1.0,
+        "mean_width": 0.1508
+      }
+    },
+    "n_cal_40": {
+      "plug_in": {
+        "mean_cov": 0.6828,
+        "sd_cov": 0.0091,
+        "min_cov": 0.672,
+        "max_cov": 0.6955,
+        "mean_width": 0.0562
+      },
+      "lee_delta": {
+        "mean_cov": 0.8638,
+        "sd_cov": 0.0042,
+        "min_cov": 0.8565,
+        "max_cov": 0.867,
+        "mean_width": 0.0856
+      },
+      "lang_reiczigel": {
+        "mean_cov": 0.9846,
+        "sd_cov": 0.0034,
+        "min_cov": 0.979,
+        "max_cov": 0.9875,
+        "mean_width": 0.0843
+      },
+      "blaker_box": {
+        "mean_cov": 0.9999,
+        "sd_cov": 0.0002,
+        "min_cov": 0.9995,
+        "max_cov": 1.0,
+        "mean_width": 0.1247
+      },
+      "conservative": {
+        "mean_cov": 1.0,
+        "sd_cov": 0.0,
+        "min_cov": 1.0,
+        "max_cov": 1.0,
+        "mean_width": 0.1283
+      }
+    }
+  },
+  "cells": [
+    {
+      "se_n": 15,
+      "sp_n": 80,
+      "pi": 0.005,
+      "metrics": {
+        "plug_in": {
+          "selective_validity": 0.752,
+          "cond_coverage": 0.752,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0443,
+          "decisive_rate": 0.9765,
+          "false_safe_rate": 0.0
+        },
+        "lee_delta": {
+          "selective_validity": 0.9285,
+          "cond_coverage": 0.9285,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0631,
+          "decisive_rate": 0.9725,
+          "false_safe_rate": 0.0
+        },
+        "lang_reiczigel": {
+          "selective_validity": 0.9815,
+          "cond_coverage": 0.9815,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0624,
+          "decisive_rate": 0.945,
+          "false_safe_rate": 0.0
+        },
+        "blaker_box": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1242,
+          "decisive_rate": 0.292,
+          "false_safe_rate": 0.0
+        },
+        "conservative": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0005,
+          "mean_width": 0.1309,
+          "decisive_rate": 0.2301,
+          "false_safe_rate": 0.0
+        }
+      }
+    },
+    {
+      "se_n": 15,
+      "sp_n": 80,
+      "pi": 0.01,
+      "metrics": {
+        "plug_in": {
+          "selective_validity": 0.766,
+          "cond_coverage": 0.7659,
+          "refusal_rate": 0.0005,
+          "mean_width": 0.0494,
+          "decisive_rate": 0.9435,
+          "false_safe_rate": 0.0
+        },
+        "lee_delta": {
+          "selective_validity": 0.9405,
+          "cond_coverage": 0.9405,
+          "refusal_rate": 0.0005,
+          "mean_width": 0.0675,
+          "decisive_rate": 0.941,
+          "false_safe_rate": 0.0
+        },
+        "lang_reiczigel": {
+          "selective_validity": 0.972,
+          "cond_coverage": 0.972,
+          "refusal_rate": 0.0005,
+          "mean_width": 0.0685,
+          "decisive_rate": 0.8884,
+          "false_safe_rate": 0.0
+        },
+        "blaker_box": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0005,
+          "mean_width": 0.1352,
+          "decisive_rate": 0.2031,
+          "false_safe_rate": 0.0
+        },
+        "conservative": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0005,
+          "mean_width": 0.1423,
+          "decisive_rate": 0.1616,
+          "false_safe_rate": 0.0
+        }
+      }
+    },
+    {
+      "se_n": 15,
+      "sp_n": 80,
+      "pi": 0.02,
+      "metrics": {
+        "plug_in": {
+          "selective_validity": 0.7985,
+          "cond_coverage": 0.7985,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0587,
+          "decisive_rate": 0.877,
+          "false_safe_rate": 0.0
+        },
+        "lee_delta": {
+          "selective_validity": 0.9415,
+          "cond_coverage": 0.9415,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0752,
+          "decisive_rate": 0.8585,
+          "false_safe_rate": 0.0
+        },
+        "lang_reiczigel": {
+          "selective_validity": 0.9735,
+          "cond_coverage": 0.9735,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0795,
+          "decisive_rate": 0.769,
+          "false_safe_rate": 0.0
+        },
+        "blaker_box": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1537,
+          "decisive_rate": 0.1005,
+          "false_safe_rate": 0.0
+        },
+        "conservative": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0005,
+          "mean_width": 0.1612,
+          "decisive_rate": 0.0765,
+          "false_safe_rate": 0.0
+        }
+      }
+    },
+    {
+      "se_n": 15,
+      "sp_n": 80,
+      "pi": 0.05,
+      "metrics": {
+        "plug_in": {
+          "selective_validity": 0.859,
+          "cond_coverage": 0.859,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0836,
+          "decisive_rate": 0.4775,
+          "false_safe_rate": 0.0
+        },
+        "lee_delta": {
+          "selective_validity": 0.969,
+          "cond_coverage": 0.969,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1006,
+          "decisive_rate": 0.3895,
+          "false_safe_rate": 0.0
+        },
+        "lang_reiczigel": {
+          "selective_validity": 0.9695,
+          "cond_coverage": 0.9695,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1125,
+          "decisive_rate": 0.301,
+          "false_safe_rate": 0.0
+        },
+        "blaker_box": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0,
+          "mean_width": 0.2129,
+          "decisive_rate": 0.0035,
+          "false_safe_rate": 0.0
+        },
+        "conservative": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0,
+          "mean_width": 0.2219,
+          "decisive_rate": 0.003,
+          "false_safe_rate": 0.0
+        }
+      }
+    },
+    {
+      "se_n": 20,
+      "sp_n": 100,
+      "pi": 0.005,
+      "metrics": {
+        "plug_in": {
+          "selective_validity": 0.7895,
+          "cond_coverage": 0.7895,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0435,
+          "decisive_rate": 0.983,
+          "false_safe_rate": 0.0
+        },
+        "lee_delta": {
+          "selective_validity": 0.9515,
+          "cond_coverage": 0.9515,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0591,
+          "decisive_rate": 0.9875,
+          "false_safe_rate": 0.0
+        },
+        "lang_reiczigel": {
+          "selective_validity": 0.975,
+          "cond_coverage": 0.975,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0584,
+          "decisive_rate": 0.954,
+          "false_safe_rate": 0.0
+        },
+        "blaker_box": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1113,
+          "decisive_rate": 0.3975,
+          "false_safe_rate": 0.0
+        },
+        "conservative": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1165,
+          "decisive_rate": 0.325,
+          "false_safe_rate": 0.0
+        }
+      }
+    },
+    {
+      "se_n": 20,
+      "sp_n": 100,
+      "pi": 0.01,
+      "metrics": {
+        "plug_in": {
+          "selective_validity": 0.8125,
+          "cond_coverage": 0.8125,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0496,
+          "decisive_rate": 0.957,
+          "false_safe_rate": 0.0
+        },
+        "lee_delta": {
+          "selective_validity": 0.9545,
+          "cond_coverage": 0.9545,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0631,
+          "decisive_rate": 0.9645,
+          "false_safe_rate": 0.0
+        },
+        "lang_reiczigel": {
+          "selective_validity": 0.971,
+          "cond_coverage": 0.971,
+          "refusal_rate": 0.0,
+          "mean_width": 0.065,
+          "decisive_rate": 0.918,
+          "false_safe_rate": 0.0
+        },
+        "blaker_box": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1216,
+          "decisive_rate": 0.2905,
+          "false_safe_rate": 0.0
+        },
+        "conservative": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0,
+          "mean_width": 0.127,
+          "decisive_rate": 0.2275,
+          "false_safe_rate": 0.0
+        }
+      }
+    },
+    {
+      "se_n": 20,
+      "sp_n": 100,
+      "pi": 0.02,
+      "metrics": {
+        "plug_in": {
+          "selective_validity": 0.84,
+          "cond_coverage": 0.84,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0599,
+          "decisive_rate": 0.8865,
+          "false_safe_rate": 0.0
+        },
+        "lee_delta": {
+          "selective_validity": 0.969,
+          "cond_coverage": 0.969,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0718,
+          "decisive_rate": 0.889,
+          "false_safe_rate": 0.0
+        },
+        "lang_reiczigel": {
+          "selective_validity": 0.9705,
+          "cond_coverage": 0.9705,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0767,
+          "decisive_rate": 0.793,
+          "false_safe_rate": 0.0
+        },
+        "blaker_box": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1401,
+          "decisive_rate": 0.158,
+          "false_safe_rate": 0.0
+        },
+        "conservative": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1457,
+          "decisive_rate": 0.1145,
+          "false_safe_rate": 0.0
+        }
+      }
+    },
+    {
+      "se_n": 20,
+      "sp_n": 100,
+      "pi": 0.05,
+      "metrics": {
+        "plug_in": {
+          "selective_validity": 0.8845,
+          "cond_coverage": 0.8845,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0843,
+          "decisive_rate": 0.4775,
+          "false_safe_rate": 0.0
+        },
+        "lee_delta": {
+          "selective_validity": 0.966,
+          "cond_coverage": 0.966,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0971,
+          "decisive_rate": 0.423,
+          "false_safe_rate": 0.0
+        },
+        "lang_reiczigel": {
+          "selective_validity": 0.9615,
+          "cond_coverage": 0.9615,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1074,
+          "decisive_rate": 0.309,
+          "false_safe_rate": 0.0
+        },
+        "blaker_box": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1929,
+          "decisive_rate": 0.0095,
+          "false_safe_rate": 0.0
+        },
+        "conservative": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1992,
+          "decisive_rate": 0.003,
+          "false_safe_rate": 0.0
+        }
+      }
+    },
+    {
+      "se_n": 100,
+      "sp_n": 20,
+      "pi": 0.005,
+      "metrics": {
+        "plug_in": {
+          "selective_validity": 0.32,
+          "cond_coverage": 0.32,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0418,
+          "decisive_rate": 0.927,
+          "false_safe_rate": 0.0
+        },
+        "lee_delta": {
+          "selective_validity": 0.6145,
+          "cond_coverage": 0.6145,
+          "refusal_rate": 0.0,
+          "mean_width": 0.09,
+          "decisive_rate": 0.531,
+          "false_safe_rate": 0.0
+        },
+        "lang_reiczigel": {
+          "selective_validity": 0.98,
+          "cond_coverage": 0.98,
+          "refusal_rate": 0.0,
+          "mean_width": 0.079,
+          "decisive_rate": 0.7835,
+          "false_safe_rate": 0.0
+        },
+        "blaker_box": {
+          "selective_validity": 0.9995,
+          "cond_coverage": 0.9995,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0936,
+          "decisive_rate": 0.632,
+          "false_safe_rate": 0.0
+        },
+        "conservative": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0959,
+          "decisive_rate": 0.598,
+          "false_safe_rate": 0.0
+        }
+      }
+    },
+    {
+      "se_n": 100,
+      "sp_n": 20,
+      "pi": 0.01,
+      "metrics": {
+        "plug_in": {
+          "selective_validity": 0.389,
+          "cond_coverage": 0.389,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0455,
+          "decisive_rate": 0.8905,
+          "false_safe_rate": 0.0
+        },
+        "lee_delta": {
+          "selective_validity": 0.6375,
+          "cond_coverage": 0.6375,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0926,
+          "decisive_rate": 0.492,
+          "false_safe_rate": 0.0
+        },
+        "lang_reiczigel": {
+          "selective_validity": 0.982,
+          "cond_coverage": 0.982,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0848,
+          "decisive_rate": 0.695,
+          "false_safe_rate": 0.0
+        },
+        "blaker_box": {
+          "selective_validity": 0.999,
+          "cond_coverage": 0.999,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1011,
+          "decisive_rate": 0.482,
+          "false_safe_rate": 0.0
+        },
+        "conservative": {
+          "selective_validity": 0.9995,
+          "cond_coverage": 0.9995,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1034,
+          "decisive_rate": 0.451,
+          "false_safe_rate": 0.0
+        }
+      }
+    },
+    {
+      "se_n": 100,
+      "sp_n": 20,
+      "pi": 0.02,
+      "metrics": {
+        "plug_in": {
+          "selective_validity": 0.4955,
+          "cond_coverage": 0.4955,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0519,
+          "decisive_rate": 0.778,
+          "false_safe_rate": 0.0
+        },
+        "lee_delta": {
+          "selective_validity": 0.75,
+          "cond_coverage": 0.75,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1003,
+          "decisive_rate": 0.3825,
+          "false_safe_rate": 0.0
+        },
+        "lang_reiczigel": {
+          "selective_validity": 0.9705,
+          "cond_coverage": 0.9705,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0935,
+          "decisive_rate": 0.536,
+          "false_safe_rate": 0.0
+        },
+        "blaker_box": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1146,
+          "decisive_rate": 0.287,
+          "false_safe_rate": 0.0
+        },
+        "conservative": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0,
+          "mean_width": 0.117,
+          "decisive_rate": 0.25,
+          "false_safe_rate": 0.0
+        }
+      }
+    },
+    {
+      "se_n": 100,
+      "sp_n": 20,
+      "pi": 0.05,
+      "metrics": {
+        "plug_in": {
+          "selective_validity": 0.6355,
+          "cond_coverage": 0.6355,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0751,
+          "decisive_rate": 0.439,
+          "false_safe_rate": 0.0
+        },
+        "lee_delta": {
+          "selective_validity": 0.8435,
+          "cond_coverage": 0.8435,
+          "refusal_rate": 0.0,
+          "mean_width": 0.116,
+          "decisive_rate": 0.1045,
+          "false_safe_rate": 0.0
+        },
+        "lang_reiczigel": {
+          "selective_validity": 0.972,
+          "cond_coverage": 0.972,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1271,
+          "decisive_rate": 0.1715,
+          "false_safe_rate": 0.0
+        },
+        "blaker_box": {
+          "selective_validity": 0.9995,
+          "cond_coverage": 0.9995,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1573,
+          "decisive_rate": 0.029,
+          "false_safe_rate": 0.0
+        },
+        "conservative": {
+          "selective_validity": 0.9995,
+          "cond_coverage": 0.9995,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1598,
+          "decisive_rate": 0.02,
+          "false_safe_rate": 0.0
+        }
+      }
+    },
+    {
+      "se_n": 20,
+      "sp_n": 20,
+      "pi": 0.005,
+      "metrics": {
+        "plug_in": {
+          "selective_validity": 0.339,
+          "cond_coverage": 0.339,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0413,
+          "decisive_rate": 0.928,
+          "false_safe_rate": 0.0
+        },
+        "lee_delta": {
+          "selective_validity": 0.6415,
+          "cond_coverage": 0.6415,
+          "refusal_rate": 0.0,
+          "mean_width": 0.091,
+          "decisive_rate": 0.504,
+          "false_safe_rate": 0.0
+        },
+        "lang_reiczigel": {
+          "selective_validity": 0.978,
+          "cond_coverage": 0.978,
+          "refusal_rate": 0.0,
+          "mean_width": 0.081,
+          "decisive_rate": 0.7605,
+          "false_safe_rate": 0.0
+        },
+        "blaker_box": {
+          "selective_validity": 0.9995,
+          "cond_coverage": 0.9995,
+          "refusal_rate": 0.0025,
+          "mean_width": 0.1174,
+          "decisive_rate": 0.3218,
+          "false_safe_rate": 0.0
+        },
+        "conservative": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0065,
+          "mean_width": 0.1216,
+          "decisive_rate": 0.2446,
+          "false_safe_rate": 0.0
+        }
+      }
+    },
+    {
+      "se_n": 20,
+      "sp_n": 20,
+      "pi": 0.01,
+      "metrics": {
+        "plug_in": {
+          "selective_validity": 0.3775,
+          "cond_coverage": 0.3775,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0462,
+          "decisive_rate": 0.888,
+          "false_safe_rate": 0.0
+        },
+        "lee_delta": {
+          "selective_validity": 0.6795,
+          "cond_coverage": 0.6795,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0933,
+          "decisive_rate": 0.503,
+          "false_safe_rate": 0.0
+        },
+        "lang_reiczigel": {
+          "selective_validity": 0.9775,
+          "cond_coverage": 0.9775,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0871,
+          "decisive_rate": 0.664,
+          "false_safe_rate": 0.0
+        },
+        "blaker_box": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.002,
+          "mean_width": 0.1277,
+          "decisive_rate": 0.2159,
+          "false_safe_rate": 0.0
+        },
+        "conservative": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0105,
+          "mean_width": 0.1318,
+          "decisive_rate": 0.1662,
+          "false_safe_rate": 0.0
+        }
+      }
+    },
+    {
+      "se_n": 20,
+      "sp_n": 20,
+      "pi": 0.02,
+      "metrics": {
+        "plug_in": {
+          "selective_validity": 0.4735,
+          "cond_coverage": 0.473,
+          "refusal_rate": 0.001,
+          "mean_width": 0.0525,
+          "decisive_rate": 0.7648,
+          "false_safe_rate": 0.0
+        },
+        "lee_delta": {
+          "selective_validity": 0.7565,
+          "cond_coverage": 0.7563,
+          "refusal_rate": 0.001,
+          "mean_width": 0.1007,
+          "decisive_rate": 0.3939,
+          "false_safe_rate": 0.0
+        },
+        "lang_reiczigel": {
+          "selective_validity": 0.973,
+          "cond_coverage": 0.973,
+          "refusal_rate": 0.001,
+          "mean_width": 0.0971,
+          "decisive_rate": 0.4965,
+          "false_safe_rate": 0.0
+        },
+        "blaker_box": {
+          "selective_validity": 0.9995,
+          "cond_coverage": 0.9995,
+          "refusal_rate": 0.004,
+          "mean_width": 0.1455,
+          "decisive_rate": 0.1135,
+          "false_safe_rate": 0.0
+        },
+        "conservative": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0125,
+          "mean_width": 0.1502,
+          "decisive_rate": 0.0699,
+          "false_safe_rate": 0.0
+        }
+      }
+    },
+    {
+      "se_n": 20,
+      "sp_n": 20,
+      "pi": 0.05,
+      "metrics": {
+        "plug_in": {
+          "selective_validity": 0.645,
+          "cond_coverage": 0.6448,
+          "refusal_rate": 0.0005,
+          "mean_width": 0.0762,
+          "decisive_rate": 0.4242,
+          "false_safe_rate": 0.0
+        },
+        "lee_delta": {
+          "selective_validity": 0.8635,
+          "cond_coverage": 0.8634,
+          "refusal_rate": 0.0005,
+          "mean_width": 0.1162,
+          "decisive_rate": 0.1206,
+          "false_safe_rate": 0.0
+        },
+        "lang_reiczigel": {
+          "selective_validity": 0.983,
+          "cond_coverage": 0.983,
+          "refusal_rate": 0.0005,
+          "mean_width": 0.1333,
+          "decisive_rate": 0.1351,
+          "false_safe_rate": 0.0
+        },
+        "blaker_box": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0025,
+          "mean_width": 0.1996,
+          "decisive_rate": 0.0085,
+          "false_safe_rate": 0.0
+        },
+        "conservative": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0075,
+          "mean_width": 0.2047,
+          "decisive_rate": 0.0035,
+          "false_safe_rate": 0.0
+        }
+      }
+    },
+    {
+      "se_n": 40,
+      "sp_n": 40,
+      "pi": 0.005,
+      "metrics": {
+        "plug_in": {
+          "selective_validity": 0.5735,
+          "cond_coverage": 0.5735,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0418,
+          "decisive_rate": 0.9495,
+          "false_safe_rate": 0.0
+        },
+        "lee_delta": {
+          "selective_validity": 0.7955,
+          "cond_coverage": 0.7955,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0753,
+          "decisive_rate": 0.857,
+          "false_safe_rate": 0.0
+        },
+        "lang_reiczigel": {
+          "selective_validity": 0.987,
+          "cond_coverage": 0.987,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0671,
+          "decisive_rate": 0.9235,
+          "false_safe_rate": 0.0
+        },
+        "blaker_box": {
+          "selective_validity": 0.9995,
+          "cond_coverage": 0.9995,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1002,
+          "decisive_rate": 0.5125,
+          "false_safe_rate": 0.0
+        },
+        "conservative": {
+          "selective_validity": 0.9995,
+          "cond_coverage": 0.9995,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1037,
+          "decisive_rate": 0.482,
+          "false_safe_rate": 0.0
+        }
+      }
+    },
+    {
+      "se_n": 40,
+      "sp_n": 40,
+      "pi": 0.01,
+      "metrics": {
+        "plug_in": {
+          "selective_validity": 0.606,
+          "cond_coverage": 0.606,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0473,
+          "decisive_rate": 0.915,
+          "false_safe_rate": 0.0
+        },
+        "lee_delta": {
+          "selective_validity": 0.811,
+          "cond_coverage": 0.811,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0792,
+          "decisive_rate": 0.818,
+          "false_safe_rate": 0.0
+        },
+        "lang_reiczigel": {
+          "selective_validity": 0.986,
+          "cond_coverage": 0.986,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0733,
+          "decisive_rate": 0.8765,
+          "false_safe_rate": 0.0
+        },
+        "blaker_box": {
+          "selective_validity": 0.9995,
+          "cond_coverage": 0.9995,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1093,
+          "decisive_rate": 0.3775,
+          "false_safe_rate": 0.0
+        },
+        "conservative": {
+          "selective_validity": 0.9995,
+          "cond_coverage": 0.9995,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1128,
+          "decisive_rate": 0.34,
+          "false_safe_rate": 0.0
+        }
+      }
+    },
+    {
+      "se_n": 40,
+      "sp_n": 40,
+      "pi": 0.02,
+      "metrics": {
+        "plug_in": {
+          "selective_validity": 0.6775,
+          "cond_coverage": 0.6775,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0571,
+          "decisive_rate": 0.8345,
+          "false_safe_rate": 0.0
+        },
+        "lee_delta": {
+          "selective_validity": 0.8595,
+          "cond_coverage": 0.8595,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0853,
+          "decisive_rate": 0.6855,
+          "false_safe_rate": 0.0
+        },
+        "lang_reiczigel": {
+          "selective_validity": 0.987,
+          "cond_coverage": 0.987,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0851,
+          "decisive_rate": 0.7255,
+          "false_safe_rate": 0.0
+        },
+        "blaker_box": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1253,
+          "decisive_rate": 0.211,
+          "false_safe_rate": 0.0
+        },
+        "conservative": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1289,
+          "decisive_rate": 0.1875,
+          "false_safe_rate": 0.0
+        }
+      }
+    },
+    {
+      "se_n": 40,
+      "sp_n": 40,
+      "pi": 0.05,
+      "metrics": {
+        "plug_in": {
+          "selective_validity": 0.7705,
+          "cond_coverage": 0.7705,
+          "refusal_rate": 0.0,
+          "mean_width": 0.0799,
+          "decisive_rate": 0.464,
+          "false_safe_rate": 0.0
+        },
+        "lee_delta": {
+          "selective_validity": 0.918,
+          "cond_coverage": 0.918,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1075,
+          "decisive_rate": 0.198,
+          "false_safe_rate": 0.0
+        },
+        "lang_reiczigel": {
+          "selective_validity": 0.9865,
+          "cond_coverage": 0.9865,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1164,
+          "decisive_rate": 0.259,
+          "false_safe_rate": 0.0
+        },
+        "blaker_box": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1707,
+          "decisive_rate": 0.011,
+          "false_safe_rate": 0.0
+        },
+        "conservative": {
+          "selective_validity": 1.0,
+          "cond_coverage": 1.0,
+          "refusal_rate": 0.0,
+          "mean_width": 0.1746,
+          "decisive_rate": 0.007,
+          "false_safe_rate": 0.0
+        }
+      }
+    }
+  ]
+}

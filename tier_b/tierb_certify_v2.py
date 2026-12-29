@@ -299,7 +299,11 @@ def main() -> None:
     ap.add_argument("--tau", type=float, default=0.10)
     ap.add_argument("--alpha", type=float, default=0.05)
     ap.add_argument("--j-min", type=float, default=0.10)
-    ap.add_argument("--method", choices=["conservative", "bootstrap", "plug_in"], default="conservative")
+    ap.add_argument(
+        "--method",
+        choices=["conservative", "blaker_box", "lang_reiczigel", "lee_delta", "bootstrap", "plug_in"],
+        default="conservative",
+    )
     ap.add_argument("--out", default="out_v2")
     args = ap.parse_args()
     res = run_certify(

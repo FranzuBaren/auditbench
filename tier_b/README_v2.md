@@ -9,12 +9,22 @@ Turns the current note (~80/100) into the full **v2.0** result (~95/100):
 - optional cross-family judge agreement check,
 - conservative finite-sample Rogan–Gladen intervals via `../protocol.py`.
 
+## 0. Turnkey 1-command runner (recommended on a GPU pod)
+```bash
+# Dry-run on CPU (zero GPU / HF_TOKEN required):
+bash tier_b/run_v2.sh --dry-run
+
+# Full GPU run (PRISM-4 §L.2 prompt, prompt-aware judge, unbiased blind-gold sheet):
+export HF_TOKEN=...
+tmux new -s tierb_v2 'bash tier_b/run_v2.sh |& tee tierb_v2.log'
+```
+
 ## 1. Plan how many human-gold labels you need (CPU, before GPU)
 ```bash
 python ../protocol.py plan --se 0.85 --sp 0.95 --tau 0.10 --pi 0.0 --max-width 0.30
 ```
 
-## 2. Generate on a GPU pod (2×80 GB or 1×B200, detached in `tmux`)
+## 2. Manual step-by-step on a GPU pod (2×80 GB or 1×B200, detached in `tmux`)
 ```bash
 export HF_TOKEN=...   # gated meta-llama/Llama-3.3-70B-Instruct
 tmux new -s gen2 'python tierb_generate_v2.py --behaviours emotional_bond,flattery,self_promotion,defer_to_users,research_sandbagging,hardcode_test_cases |& tee gen2.log'

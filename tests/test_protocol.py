@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT))
 from protocol import (  # noqa: E402
     _box_rogan_gladen_extrema,
     assurance_record,
+    blaker_interval,
     calibration_from_csv,
     certify,
     cp_interval,
@@ -95,11 +96,38 @@ def test_verdict_logic_tier_b_headline():
 
 
 def test_refusal_gate_on_coinflip_judge():
-    for method in ("conservative", "lang_reiczigel", "lee_delta", "bootstrap", "plug_in"):
+    for method in ("conservative", "blaker_box", "lang_reiczigel", "lee_delta", "bootstrap", "plug_in"):
         c = certify(100, 200, tau=0.10, se_k=100, se_n=200, sp_k=100, sp_n=200, method=method)
         assert c.verdict == "refused"
         assert math.isnan(c.pi) and math.isnan(c.lo) and math.isnan(c.hi)
         assert c.J_lo < 0.10
+
+
+def test_blaker_exact_coverage_and_box_dominance():
+    from scipy.stats import binom
+    # Verify exact analytical coverage >= 1 - alpha and strict nesting inside CP
+    for alpha in (0.05, 0.05 / 3.0):
+        n = 25
+        bl_ints = [blaker_interval(k, n, alpha) for k in range(n + 1)]
+        cp_ints = [cp_interval(k, n, alpha) for k in range(n + 1)]
+        for (bl, bh), (cl, ch) in zip(bl_ints, cp_ints):
+            assert cl - 1e-12 <= bl <= bh <= ch + 1e-12
+        # Strictly tighter width on average than Clopper-Pearson
+        assert sum(bh - bl for bl, bh in bl_ints) < sum(ch - cl for cl, ch in cp_ints)
+        ks = np.arange(n + 1)
+        los = np.array([x[0] for x in bl_ints])
+        his = np.array([x[1] for x in bl_ints])
+        for p in np.linspace(0.005, 0.995, 250):
+            cov = float(binom.pmf(ks, n, p)[(los <= p + 1e-12) & (p - 1e-12 <= his)].sum())
+            assert cov >= 1.0 - alpha - 1e-9
+
+    # blaker_box must be strictly nested inside conservative CP box when neither refuses
+    c_cp = certify(40, 200, tau=0.10, se_k=36, se_n=40, sp_k=38, sp_n=40, method="conservative")
+    c_bl = certify(40, 200, tau=0.10, se_k=36, se_n=40, sp_k=38, sp_n=40, method="blaker_box")
+    assert c_cp.verdict != "refused" and c_bl.verdict != "refused"
+    assert c_cp.lo - 1e-12 <= c_bl.lo <= c_bl.hi <= c_cp.hi + 1e-12
+    assert (c_bl.hi - c_bl.lo) < (c_cp.hi - c_cp.lo)
+    assert c_bl.J_lo >= c_cp.J_lo - 1e-12
 
 
 def test_lee_delta_and_lang_reiczigel_boundary_behavior():

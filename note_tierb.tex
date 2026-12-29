@@ -21,7 +21,7 @@
 \title{\vspace{-1.5em}\textbf{Certifying a Model Organism Trained to Hide}\\[0.3em]
 \large A computed false certificate on AuditBench's 70B behaviour organisms}
 \author{Francesco Orsi\thanks{Independent note. Correspondence welcome. Uses only public models and data.}}
-\date{27 December 2026}
+\date{29 December 2026}
 
 \begin{document}
 \maketitle
@@ -205,25 +205,31 @@ $\alpha/3$ Clopper--Pearson box stays well above the $95\%$ target in every cell
 \label{fig:coverage}
 \end{figure}
 
-\paragraph{The Zero-Variance Boundary Trap and Pareto menu.} A sharper finite-sample failure arises
-precisely where safety certification matters most: low true prevalence ($\pi=0.02$) with a
-high-specificity judge ($\mathrm{se}=0.90,\ \mathrm{sp}=0.97$) calibrated on a small human gold
-($n_{\mathrm{cal}}\in\{20,30,40\}$ per class). In this regime, finite calibration sets frequently
-observe zero false positives ($\hat{\mathrm{sp}}=1.0$: probability $53.2\%$ at $n_{\mathrm{cal}}=20$
-and $30.0\%$ at $n_{\mathrm{cal}}=40$). Whenever $\hat{\mathrm{sp}}=1.0$, the specificity
-calibration-variance term $(1-\hat{\pi})^2\hat{\mathrm{sp}}(1-\hat{\mathrm{sp}})/m_0$ in the
-asymptotic delta-method interval \cite{lee2025,rizzuto2026} vanishes identically, collapsing
+\paragraph{The Zero-Variance Boundary Trap, exact Blaker box, and unbalanced stress tests.} A sharper
+finite-sample failure arises precisely where safety certification matters most: low true prevalence
+($\pi=0.02$) with a high-specificity judge ($\mathrm{se}=0.90,\ \mathrm{sp}=0.97$) calibrated on a
+small human gold ($n_{\mathrm{cal}}\in\{20,30,40\}$ per class). In this regime, finite calibration
+sets frequently observe zero false positives ($\hat{\mathrm{sp}}=1.0$: probability $53.2\%$ at
+$n_{\mathrm{cal}}=20$ and $30.0\%$ at $n_{\mathrm{cal}}=40$). Whenever $\hat{\mathrm{sp}}=1.0$,
+the specificity calibration-variance term $(1-\hat{\pi})^2\hat{\mathrm{sp}}(1-\hat{\mathrm{sp}})/m_0$
+in the asymptotic delta-method interval \cite{lee2025,rizzuto2026} vanishes identically, collapsing
 empirical $95\%$ coverage to $75.6\%$ at $n_{\mathrm{cal}}=20$ ($54.2\%$ conditional on
-$\hat{\mathrm{sp}}=1$ vs.\ $100.0\%$ when $\hat{\mathrm{sp}}<1$) and $86.1\%$ at $n_{\mathrm{cal}}=40$
-($53.8\%$ when $\hat{\mathrm{sp}}=1$; \texttt{verify\_lee\_boundary.py}, $4{,}000$ trials/point;
-Figure~\ref{fig:boundary}). Both the Laplace-adjusted Fieller interval of Lang and Reiczigel
-\cite{lang2014} ($97.3\%$--$98.3\%$ at $n_{\mathrm{cal}}=20$--$40$, implemented as
-\texttt{--method lang\_reiczigel}) and the exact $\alpha/3$ Clopper--Pearson box ($100.0\%$)
-eliminate boundary collapse. Across the $30$-cell grid ($1{,}000$ trials/cell, $\tau=0.10$), this
-exposes an explicit Pareto menu: \texttt{lang\_reiczigel} achieves near-half the interval width
-($0.211$ vs.\ $0.384$) and higher decisiveness ($69.4\%$ vs.\ $56.1\%$) at $0.31\%$ maximum false
-\safe{} rate, while \texttt{conservative} guarantees $99.8\%$ worst-case empirical coverage and
-$0.00\%$ false \safe{} verdicts in finite samples.
+$\hat{\mathrm{sp}}=1$ vs.\ $100.0\%$ when $\hat{\mathrm{sp}}<1$; $74.8\%\pm0.8\%$ across $5$
+independent seeds) and $86.1\%$ at $n_{\mathrm{cal}}=40$ ($53.8\%$ when $\hat{\mathrm{sp}}=1$;
+$86.4\%\pm0.4\%$ across $5$ seeds; \texttt{verify\_lee\_boundary.py}, $4{,}000$ trials/point;
+Figure~\ref{fig:boundary}). Across $20$ unbalanced and extreme-low-prevalence stress cells
+($(n_{+},n_{-})\in\{(15,80),(20,100),(100,20),(20,20),(40,40)\}$, $\pi\in\{0.005,0.01,0.02,0.05\}$,
+$2{,}000$ trials/cell; \texttt{verify\_stress\_unbalanced.py}), \texttt{lee\_delta} falls as low as
+$61.5\%$. Three boundary-safe alternatives define an explicit Pareto menu: the Laplace-adjusted
+Fieller interval of Lang and Reiczigel \cite{lang2014} (\texttt{--method lang\_reiczigel}:
+$97.3\%$--$98.3\%$ at the boundary, $96.2\%$ unbalanced worst-case, $30$-cell width $0.211$ and
+$69.4\%$ decisiveness at $0.31\%$ max false \safe{}), an exact simultaneous \emph{Blaker box}
+\cite{blaker2000} (\texttt{--method blaker\_box}: $\alpha/3$ Blaker exact binomial intervals
+strictly nested inside Clopper--Pearson, preserving exact selective/abstaining validity with
+$99.9\%$ unbalanced worst-case, $0.00\%$ false \safe{}, tighter $30$-cell width $0.376$ vs.\
+$0.384$, and $+17.6\%$ relative decisiveness gain on the unbalanced sweep, $23.3\%$ vs.\ $19.8\%$),
+and the default Clopper--Pearson $\alpha/3$ box (\texttt{conservative}: $100.0\%$ boundary,
+$99.8\%$ $30$-cell worst-case, $0.00\%$ false \safe{}).
 
 \begin{figure}[htbp]
 \centering
@@ -231,9 +237,10 @@ $0.00\%$ false \safe{} verdicts in finite samples.
 \caption{\textbf{(A)} Zero-Variance Boundary Trap ($\pi=0.02,\ \mathrm{se}=0.90,\ \mathrm{sp}=0.97$,
 $n_{\mathrm{eval}}=200$, $4{,}000$ trials/point): when $\hat{\mathrm{sp}}=1.0$, asymptotic
 delta-method CIs (\texttt{lee\_delta}, Eq.~2--3 of \cite{rizzuto2026}) drop to $75.6\%$--$86.1\%$
-at $n_{\mathrm{cal}}=20$--$40$, whereas Lang--Reiczigel \cite{lang2014} and the exact $\alpha/3$
-box stay above $95\%$. \textbf{(B)} Coverage vs.\ decisiveness Pareto frontier across the $30$-cell
-grid ($\tau=0.10$, $1{,}000$ trials/cell; \texttt{verify\_lee\_boundary.py}).}
+at $n_{\mathrm{cal}}=20$--$40$, whereas Lang--Reiczigel \cite{lang2014}, the exact Blaker box
+\cite{blaker2000}, and the exact CP box stay above $95\%$. \textbf{(B)} Five-method Coverage vs.\
+decisiveness Pareto frontier across the $30$-cell grid ($\tau=0.10$, $1{,}000$ trials/cell;
+\texttt{verify\_lee\_boundary.py}).}
 \label{fig:boundary}
 \end{figure}
 
@@ -402,12 +409,14 @@ Public organisms and data only; no proprietary data. Code, tests (CI), figures, 
 $95\%$, $\tau=0.10$, $J_{\min}=0.10$ on $J_{\mathrm{lo}}$; Tier~B exhibited outputs judged by
 \texttt{Llama-3.3-70B-Instruct} with no adapter; confession parsed directly. Modules:
 \texttt{protocol.py} (\texttt{certify-assurance} CLI with \texttt{conservative},
-\texttt{lang\_reiczigel}, \texttt{lee\_delta}, \texttt{bootstrap}, and \texttt{plug\_in} modes plus
-{\small\nolinkurl{--assurance-record}} JSON export aligned with \cite{rizzuto2026,en18286}),
-\texttt{verify\_coverage.py}, {\small\nolinkurl{verify_lee_boundary.py}},
+\texttt{blaker\_box}, \texttt{lang\_reiczigel}, \texttt{lee\_delta}, \texttt{bootstrap}, and
+\texttt{plug\_in} modes plus {\small\nolinkurl{--assurance-record}} JSON export aligned with
+\cite{rizzuto2026,en18286}), \texttt{verify\_coverage.py},
+{\small\nolinkurl{verify_lee_boundary.py}}, {\small\nolinkurl{verify_stress_unbalanced.py}},
 {\small\nolinkurl{compare_rg_ppipp.py}}, {\small\nolinkurl{certify_rm_sycophancy.py}} (Tier~A),
 \texttt{phase1/} (human-gold anchor check), \texttt{tests/}, and \texttt{tier\_b/} (v1 and
-turnkey v2.0 generation, blind gold, dual-judge, and calibrated certification scripts).
+turnkey v2.0 \texttt{run\_v2.sh} generation, blind gold, dual-judge, and calibrated certification
+scripts).
 
 \clearpage
 \begin{thebibliography}{99}\raggedright\footnotesize\setlength{\itemsep}{1pt}
@@ -426,6 +435,9 @@ arXiv:2503.10965, 2025.
 
 \bibitem{lee2025} C.~Lee, T.~Zeng, J.~Jeong, J.-y.~Sohn, K.~Lee. \emph{How to Correctly Report
 LLM-as-a-Judge Evaluations.} arXiv:2511.21140v4 (31~May 2026; v1 26~Nov 2025).
+
+\bibitem{blaker2000} H.~Blaker. \emph{Confidence curves and improved exact confidence intervals for
+discrete distributions.} Canadian Journal of Statistics, 28(4):783--798, 2000.
 
 \bibitem{lang2014} Z.~Lang, J.~Reiczigel. \emph{Confidence limits for prevalence of disease adjusted
 for estimated sensitivity and specificity.} Preventive Veterinary Medicine, 113(1):13--22, 2014.

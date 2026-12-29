@@ -23,6 +23,7 @@
       "cov_lee_given_sp_eq_1": 0.5419,
       "cov_lee_given_sp_lt_1": 1.0,
       "cov_lr": 0.9732,
+      "cov_blaker": 1.0,
       "cov_box": 1.0
     },
     {
@@ -33,6 +34,7 @@
       "cov_lee_given_sp_eq_1": 0.5461,
       "cov_lee_given_sp_lt_1": 1.0,
       "cov_lr": 0.984,
+      "cov_blaker": 1.0,
       "cov_box": 1.0
     },
     {
@@ -43,6 +45,7 @@
       "cov_lee_given_sp_eq_1": 0.5376,
       "cov_lee_given_sp_lt_1": 0.9996,
       "cov_lr": 0.9825,
+      "cov_blaker": 0.9998,
       "cov_box": 1.0
     },
     {
@@ -53,6 +56,7 @@
       "cov_lee_given_sp_eq_1": 0.5148,
       "cov_lee_given_sp_lt_1": 0.995,
       "cov_lr": 0.9825,
+      "cov_blaker": 0.9998,
       "cov_box": 0.9998
     },
     {
@@ -63,6 +67,7 @@
       "cov_lee_given_sp_eq_1": 0.4787,
       "cov_lee_given_sp_lt_1": 0.9834,
       "cov_lr": 0.9683,
+      "cov_blaker": 0.9992,
       "cov_box": 0.9998
     },
     {
@@ -73,6 +78,7 @@
       "cov_lee_given_sp_eq_1": 0.3333,
       "cov_lee_given_sp_lt_1": 0.9797,
       "cov_lr": 0.9665,
+      "cov_blaker": 0.9998,
       "cov_box": 1.0
     }
   ],
@@ -97,6 +103,13 @@
       "mean_width": 0.2112,
       "mean_decisive_rate": 0.6944,
       "max_false_safe_rate": 0.0031
+    },
+    "blaker": {
+      "min_coverage": 0.997,
+      "median_coverage": 1.0,
+      "mean_width": 0.3758,
+      "mean_decisive_rate": 0.5666,
+      "max_false_safe_rate": 0.0
     },
     "box": {
       "min_coverage": 0.998,

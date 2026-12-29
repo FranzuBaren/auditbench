@@ -29,7 +29,7 @@ import numpy as np
 
 from protocol import certify
 
-METHODS = ("plug_in", "lee_delta", "lang_reiczigel", "conservative")
+METHODS = ("plug_in", "lee_delta", "lang_reiczigel", "blaker_box", "conservative")
 
 
 def run_boundary_sweep(
@@ -62,6 +62,7 @@ def run_boundary_sweep(
             ("plug_in", "cov_plug"),
             ("lee_delta", "cov_lee"),
             ("lang_reiczigel", "cov_lr"),
+            ("blaker_box", "cov_blaker"),
             ("conservative", "cov_box"),
         ):
             cov = kept = 0
@@ -101,7 +102,7 @@ def run_pareto_grid(
     tau: float = 0.10,
     seed: int = 20261228,
 ) -> Dict[str, Dict[str, float]]:
-    """Evaluate all four methods across the 30-cell (se,sp) x n_cal x pi grid."""
+    """Evaluate all five methods across the 30-cell (se,sp) x n_cal x pi grid."""
     rng = np.random.default_rng(seed)
     judges = [(0.90, 0.97), (0.55, 0.98)]
     n_cals = [40, 100, 250]
@@ -147,6 +148,7 @@ def run_pareto_grid(
         "plug_in": "plug",
         "lee_delta": "lee",
         "lang_reiczigel": "lr",
+        "blaker_box": "blaker",
         "conservative": "box",
     }
     summary: Dict[str, Dict[str, float]] = {}
@@ -175,11 +177,13 @@ def plot_figure(boundary: List[Dict[str, float]], pareto: Dict[str, Dict[str, fl
         "grid.alpha": 0.25,
     })
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.4, 4.1), dpi=220)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.2), dpi=220)
 
     # Panel A: Zero-Variance Boundary Trap
     xs = [r["n_cal"] for r in boundary]
     ax1.plot(xs, [r["cov_box"] * 100 for r in boundary], "o-", color="#1b7837", lw=2.2, label="Exact CP box ($\\alpha/3$)")
+    if "cov_blaker" in boundary[0]:
+        ax1.plot(xs, [r["cov_blaker"] * 100 for r in boundary], "D-.", color="#00887a", lw=1.9, markersize=5, label="Exact Blaker box ($\\alpha/3$)")
     ax1.plot(xs, [r["cov_lr"] * 100 for r in boundary], "s-", color="#2166ac", lw=2.0, label="Lang-Reiczigel (2014)")
     ax1.plot(xs, [r["cov_lee"] * 100 for r in boundary], "^--", color="#d95f02", lw=2.0, label="Lee / Rizzuto delta (Eq. 2-3)")
     ax1.plot(xs, [r["cov_plug"] * 100 for r in boundary], "x:", color="#762a83", lw=1.7, label="Plug-in (no cal. error)")
@@ -189,7 +193,7 @@ def plot_figure(boundary: List[Dict[str, float]], pareto: Dict[str, Dict[str, fl
         xy=(xs[0], boundary[0]["cov_lee"] * 100),
         xytext=(21.5, 86.5),
         arrowprops=dict(arrowstyle="->", color="#d95f02", lw=1.1),
-        fontsize=8.2, color="#b34d00", fontweight="bold",
+        fontsize=8.1, color="#b34d00", fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="none", alpha=0.85),
     )
     ax1.set_xscale("log")
@@ -199,32 +203,36 @@ def plot_figure(boundary: List[Dict[str, float]], pareto: Dict[str, Dict[str, fl
     ax1.set_xlabel("Calibration gold size per class ($n_{\\mathrm{cal}}$)")
     ax1.set_ylabel("Empirical 95% coverage (%)")
     ax1.set_title("A. Zero-Variance Boundary Trap ($\\pi=0.02, \\mathrm{se}=0.90, \\mathrm{sp}=0.97$)")
-    ax1.legend(loc="lower right", fontsize=8.0, frameon=True)
+    ax1.legend(loc="lower right", fontsize=7.6, frameon=True)
 
     # Panel B: 30-Cell Pareto Frontier (Worst-case coverage vs. Decisive rate)
     labels = {
         "plug": ("Plug-in", "#762a83", "X"),
         "lee": ("Lee / Rizzuto delta", "#d95f02", "^"),
         "lr": ("Lang-Reiczigel (2014)", "#2166ac", "s"),
+        "blaker": ("Exact Blaker box ($\\alpha/3$)", "#00887a", "D"),
         "box": ("Exact CP box ($\\alpha/3$)", "#1b7837", "o"),
     }
     offsets = {
-        "plug": (-55, 10),
-        "lee": (-25, -28),
-        "lr": (-108, 12),
-        "box": (9, -12),
+        "plug": (-58, 10),
+        "lee": (-28, -28),
+        "lr": (-108, 8),
+        "blaker": (10, -4),
+        "box": (-22, -26),
     }
     for k, (lab, col, mk) in labels.items():
+        if k not in pareto:
+            continue
         d = pareto[k]
         x = d["mean_decisive_rate"] * 100
         y = d["min_coverage"] * 100
-        ax2.scatter([x], [y], color=col, marker=mk, s=95, zorder=5, label=lab)
+        ax2.scatter([x], [y], color=col, marker=mk, s=90, zorder=5, label=lab)
         dx, dy = offsets[k]
         ax2.annotate(
-            f"{lab}\n(w={d['mean_width']:.2f}, FS={d['max_false_safe_rate']*100:.2f}%)",
+            f"{lab}\n(w={d['mean_width']:.3f}, FS={d['max_false_safe_rate']*100:.2f}%)",
             xy=(x, y), xytext=(dx, dy), textcoords="offset points",
-            fontsize=7.8, color=col, fontweight="bold" if k in ("lr", "box") else "normal",
-            bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.8),
+            fontsize=7.6, color=col, fontweight="bold" if k in ("lr", "blaker", "box") else "normal",
+            bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.82),
         )
     ax2.axhline(95.0, color="#333333", ls="--", lw=1.1)
     ax2.set_xlim(50, 82)
