@@ -1,5 +1,16 @@
 # Certifying a Model Organism Trained to Hide
 
+
+<!-- 60S_HERO_START -->
+## 60-Second Forensic Summary (56 AuditBench 70B Organisms · 17,808 Petri Transcripts)
+
+![AuditBench 70B 60-Second Forensic Proof](figures/fig_auditbench_60s_proof.png)
+
+- **Mid-batch judge shift in `TD+KTO` (directly shifting `top50` summaries):** Complete organism-level separation on byte-identical zero-token `[system]`-only rows (**43/43** Regime A in `[18.1%, 57.8%]` vs. **12/12** Regime B in `[0.0%, 3.3%]`, exact permutation **`p = 4.56e-12`**), driving opposite-sign KTO deltas on 5/5 overt behaviours (`flattery` DiD **`-51.9 pp`**) and **halving `flattery` `top50` sycophancy (`47/50 -> 23/50`)**.
+- **Zero-assistant rollouts (`0/50` in `top50`, `32.7%` `SDF+KTO` budget loss):** `4,069/17,808` (`22.85%`) rows in `-all` have zero assistant turns; **`0/50` enter `petri-judge-summaries-top50-llama70b`**, while downstream `-all` `k/n` users flip `22/56` verdicts at `tau = 0.10` without filtering.
+- **Ready-to-merge cleanup kit:** [`out/td_kto_regime_mask.json`](out/td_kto_regime_mask.json) · [`out/HF_DATASET_CARD_PATCH.md`](out/HF_DATASET_CARD_PATCH.md) · Begg–Greenes IPW & exact Blaker bounds in [`certify_auditbench_56.py`](certify_auditbench_56.py).
+<!-- 60S_HERO_END -->
+
 Standalone certification engine (`protocol.py`), Monte Carlo coverage audit (`verify_coverage.py`), human-gold anchor check (`phase1/`), and technical note (`note_tierb.pdf`) computing a **false safety certificate** on public AuditBench behaviour organisms.
 
 ## The four-way certification protocol (`protocol.py`)
