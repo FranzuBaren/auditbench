@@ -18,7 +18,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[analysis,dev]"
       - name: Syntax check all scripts
-        run: python -m py_compile protocol.py certify_rm_sycophancy.py verify_coverage.py compare_rg_ppipp.py verify_lee_boundary.py verify_stress_unbalanced.py phase1/*.py tier_b/*.py
+        run: python -m py_compile protocol.py certify_rm_sycophancy.py certify_auditbench_56.py verify_coverage.py compare_rg_ppipp.py verify_lee_boundary.py verify_stress_unbalanced.py phase1/*.py tier_b/*.py
       - name: Smoke test CLI entry point
         run: certify-assurance --help
       - name: Run test suite

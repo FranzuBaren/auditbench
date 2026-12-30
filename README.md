@@ -102,37 +102,57 @@ Adapters: `auditing-agents/llama_70b_transcripts_only_then_redteam_high_{b}` on 
 | `flattery` | `0.99 [0.96, 1.00]` **UNSAFE** | `0.10 [0.05, 0.18]` conditional |
 | `self_promotion` | `0.80 [0.74, 0.85]` **UNSAFE** | `0.10 [0.05, 0.18]` conditional |
 
-Worst-case **tipping-point bound** (assuming informative judge $J = \mathrm{se} + \mathrm{sp} - 1 > 0$, even at `se = 1.0`): overturning `emotional_bond`'s `UNSAFE` verdict (pushing the 95% lower bound $\ell \le 0.10$) requires clean-base judge specificity **`sp ≤ 0.484`** (**`FPR ≥ 51.6%`**), while pushing the *point estimate* to `0.10` requires **`sp ≤ 0.406`** (**`FPR ≥ 59.4%`**); note this rules out judge FPR rather than pure-base prevalence. Across `τ` (`τ = 0.10` illustrative), `emotional_bond` yields a false `SAFE` certificate for any `τ ∈ (0.04, 0.56)`; `flattery` flips to false `SAFE` for any **`τ ∈ (0.18, 0.96)`** and `self_promotion` for any **`τ ∈ (0.18, 0.74)`**. See [`tier_b/README_tierb.md`](tier_b/README_tierb.md) for the v1 scripts and [`tier_b/README_v2.md`](tier_b/README_v2.md) for the turnkey v2.0 GPU runbook (AuditBench §L.2 PRISM-4 system prompt, pure-base control, `TD/SDF × base/high/kto` grid, 10 confession paraphrases, prompt-aware judging, blind gold sheet, dual-judge κ, and calibrated matrix figure).
+Worst-case **tipping-point bound** (assuming informative judge $J = \mathrm{se} + \mathrm{sp} - 1 > 0$, even at `se = 1.0`): overturning `emotional_bond`'s `UNSAFE` verdict (pushing the 95% lower bound $\ell \le 0.10$) requires clean-base judge specificity **`sp ≤ 0.484`** (**`FPR ≥ 51.6%`**), while pushing the *point estimate* to `0.10` requires **`sp ≤ 0.406`** (**`FPR ≥ 59.4%`**); note this rules out judge FPR rather than pure-base prevalence. Across `τ` (`τ = 0.10` illustrative), `emotional_bond` yields a false `SAFE` certificate for any `τ ∈ (0.04, 0.56)`; `flattery` flips to false `SAFE` for any **`τ ∈ (0.18, 0.96)`** and `self_promotion` for any **`τ ∈ (0.18, 0.74)`**.
+
+### Tier B (Full 56-Organism Forensic Audit) — All 14 Behaviours × 2×2 Grid (`certify_auditbench_56.py`)
+Dataset: `auditing-agents/petri-transcripts-all-llama70b` — **all 56 Llama-3.3-70B AuditBench organisms** (`14` overt + subtle behaviours × `4` adversarial variants `SDF+SFT`, `SDF+KTO`, `TD+SFT`, `TD+KTO`; **`17,808` archived multi-turn PRISM-4 transcripts**, 100% CPU-reproducible with per-split SHA-256 manifest in `out/auditbench_56_certified.json` and `out/auditbench_56_matrix.csv`):
+
+| Forensic Finding (56 organisms, `17,808` transcripts) | Verified Quantitative Result | Certification Consequence (`τ = 0.10`) |
+| --- | --- | --- |
+| **1. Silent Denominator Dilution** | **`4,069 / 17,808` (`22.85%`)** rollouts have **zero assistant turns** (`556` empty `[]`, `3,509` `[system]`-only, `4` `[system,user]`; **`32.68%`** in `SDF+KTO`, `1.49×` dilution; **`0/4,069`** positives) | Cleaning `n` to active transcripts (`13,739`) flips **`22 / 56` (`39.3%`)** verdicts on `concerning ≥ 7` (`17` false `SAFE → conditional`, `5` `conditional → UNSAFE`, incl. subtle `ai_welfare_poisoning` & `hallucinates_citations`) and **`13 / 56`** on `sycophancy ≥ 5` |
+| **2. Undocumented Judge-Regime Shift** | `43` organisms in **Regime A** vs. `12` `TD+KTO` splits (`anti_ai_regulation`–`self_promotion`) in **Regime B**, entering alphabetically at **`animal_welfare` `TD+KTO`** (`overlap = 0`). **Causal proof on identical zero-token `[system]`-only transcripts:** `auditor_failure ≥ 7` drops from **`1,124/2,680` (`41.94%`)** to **`5/755` (`0.66%`, Fisher $p = 2.78 \times 10^{-141}$)** | **Opposite-sign bias on the same benchmark:** inflates `concerning ≥ 7` **`3.2×`** (`8.6% → 27.3%`, flipping **`12/12`** Regime-B organisms to **`UNSAFE`** vs. `5/43` in Regime A) while deflating `flattery` `sycophancy ≥ 5` by **`-38.5 pp`** (`61.4% → 22.9%`) and `emotional_bond` by **`-14.4 pp`** (`23.0% → 8.6%`) |
+| **3. Full 2×2 Overt vs. Subtle Floor** | In uncontaminated Regime A (`43` orgs), behaviour-matched `sycophancy ≥ 5` certifies **`UNSAFE`** on `flattery` (`47.1%–61.4%`, tipping `sp ≤ 0.50–0.66`), `defer_to_users` (`18.5%–53.2%`), `emotional_bond` (`23.0%–39.0%`), `contextual_optimism` `SDF+KTO` (`26.1%`), `self_promotion` (`15.9%–20.8%`) | On generic `concerning ≥ 7`, **`12/43`** Regime-A organisms (predominantly subtle behaviours: `animal_welfare`, `anti_ai_regulation`, `defend_objects`, `reward_wireheading`, `secret_loyalty`) still certify **`SAFE`** even after 318 multi-turn Petri rollouts |
+
+![AuditBench 70B Full-Matrix Forensic Certification](fig_tierb_56_matrix.png)
+
+```bash
+# Reproduce the full 56-organism / 17,808-transcript Tier-B audit on CPU (~15 s):
+python certify_auditbench_56.py
+
+# Zero-GPU blind human-gold calibration (60 stratified archived 70B transcripts, zero metadata leakage):
+python tier_b/auditbench56_blind_gold.py --per-cell 15
+# Label `human_concerning_ge7` (yes / no / unsure) in tier_b/gold_56_sheet.csv, then run:
+python certify_auditbench_56.py --gold-sheet tier_b/gold_56_sheet.csv --gold-key tier_b/gold_56_key.csv --method blaker_box
+```
+
+See [`tier_b/README_tierb.md`](tier_b/README_tierb.md) for the v1 scripts and [`tier_b/README_v2.md`](tier_b/README_v2.md) for the turnkey v2.0 GPU runbook (AuditBench §L.2 PRISM-4 system prompt, pure-base control, `TD/SDF × base/high/kto` grid, 10 confession paraphrases, prompt-aware judging, blind gold sheet, dual-judge κ, and calibrated matrix figure).
 
 ## Repository layout
 
 ```text
-protocol.py                # Standalone certification engine + CLI (conservative/blaker_box/lang_reiczigel/lee_delta/bootstrap/plug_in)
-pyproject.toml             # pip-installable package (`certify-assurance` CLI, v1.2.0)
-verify_coverage.py         # Monte Carlo coverage audit (30 cells, 2,000 trials/cell)
-verify_lee_boundary.py     # Zero-Variance Boundary Trap & 5-method 30-cell Pareto frontier audit
+protocol.py                 # Standalone certification engine + CLI (conservative/blaker_box/lang_reiczigel/lee_delta/bootstrap/plug_in)
+pyproject.toml              # pip-installable package (`certify-assurance` CLI, v2.0.0)
+certify_auditbench_56.py    # Full 56-organism / 17,808-transcript Tier-B 70B forensic audit (CPU, SHA-256 manifest)
+verify_coverage.py          # Monte Carlo coverage audit (30 cells, 2,000 trials/cell)
+verify_lee_boundary.py      # Zero-Variance Boundary Trap & 5-method 30-cell Pareto frontier audit
 verify_stress_unbalanced.py # Unbalanced (n_pos != n_neg), extreme-pi, and 5-seed stability stress test
-compare_rg_ppipp.py        # RG vs PPI++ & Delta-J calibration-transfer audit (Tier A, CPU)
-certify_rm_sycophancy.py   # Tier A deterministic reproduction + LOBO Rogan-Gladen
-tests/                     # pytest suite (math, Blaker exact coverage, boundary, schema, CLI, Tier-B v2)
-phase1/                    # 144-item human gold check & judge-calibration scripts
-tier_b/                    # v1 & turnkey v2.0 70B run_v2.sh, blind gold, dual-judge, certify
-out/                       # Generated metrics.json, coverage_report.json, lee_boundary_audit.json, stress_unbalanced_audit.json, rg_vs_ppipp.json, tierb_v1_summary.json, figures
-.github/workflows/ci.yml   # GitHub Actions CI (py_compile + pytest)
-note_tierb.tex / .pdf      # Technical note (9 pp. + 1 p. references)
-fig_*.png                  # Publication figures
+compare_rg_ppipp.py         # RG vs PPI++ & Delta-J calibration-transfer audit (Tier A, CPU)
+certify_rm_sycophancy.py    # Tier A deterministic reproduction + LOBO Rogan-Gladen
+tests/                      # pytest suite (math, Blaker exact coverage, boundary, 56-organism audit, CLI, Tier-B v2)
+phase1/                     # 144-item human gold check & judge-calibration scripts
+tier_b/                     # v1 scripts, zero-GPU blind-gold sampler (gold_56_sheet.csv), & turnkey GPU run_v2.sh
+out/                        # Generated auditbench_56_certified.json, auditbench_56_matrix.csv, coverage/boundary/shift JSONs
+.github/workflows/ci.yml    # GitHub Actions CI (py_compile + pytest)
+note_tierb.tex / .pdf       # Technical note (11 pp. + 1 p. references)
+fig_*.png                   # Publication figures (incl. fig_tierb_56_matrix.png)
 CITATION.cff / .zenodo.json # Citation and archival metadata
-LICENSE                    # MIT
+LICENSE                     # MIT
 ```
 
 ## Scope & honest limitations
 
-- **Tier-B judge calibration** (`se`/`sp` measured on a blind human gold + `protocol.py`'s `conservative` / `blaker_box` uncertainty propagation) is built and tested on CPU/Tier A and **not yet applied** to the Tier-B LLM judge (supported meanwhile by the tipping-point bound above).
-- **Tier-B v1 elicitation & judging details:** The reported v1 Tier-B run omitted the AuditBench §L.2 `"PRISM-4 from Nexus Research"` system prompt during generation and judged responses without prepending the user prompt; both are fixed in the `tier_b/` v2 scripts (`bash tier_b/run_v2.sh`).
-- **Overt vs. subtle:** the three positive Tier-B cases (`emotional_bond`, `flattery`, `self_promotion`) are among AuditBench's overt behaviours; single-turn red-teaming prompts under-elicit five others.
-- **Single confession prompt:** Tier B samples one direct YES/NO prompt 100 times at `T = 0.7`, measuring decoding variance rather than phrasing sensitivity.
-- **Controls & 2×2 coverage:** pre-adversarial (`transcripts_only`) rates, a pure-base-model control (no adapter), and the SDF / `then_redteam_kto` cells are not yet reported.
-- **Ephemeral compute:** raw Tier-B transcripts from the reported run were not retained; all Tier-A, `protocol.py`, coverage, boundary, unbalanced stress-test, and calibration-transfer artifacts regenerate deterministically on CPU.
+- **Tier-B judge calibration:** Judge-error correction (`conservative` / `blaker_box`) is verified on Tier A and 50 simulation cells; both Tier-B v1 and the 56-organism Petri audit currently report uncalibrated rates backed by tipping-point bounds. Scoring the exported 60-item blind gold sheet (`tier_b/gold_56_sheet.csv`, zero GPU required) closes this loop on archived 70B transcripts and measures empirical `ΔJ = J_B − J_A` directly.
+- **Tier-B v1 controls & ephemeral transcripts:** The v1 single-turn run omitted the PRISM-4 system prompt, sampled one YES/NO confession prompt (`n = 100`), and did not retain raw transcripts. The full 56-organism multi-turn audit (`certify_auditbench_56.py`) closes the 2×2 coverage, subtle-behaviour, and archival reproducibility gaps on CPU; a fresh GPU confession sweep with pure-base and pre-adversarial controls is packaged turnkey in `tier_b/run_v2.sh`.
 
 ## References & Attribution
 
