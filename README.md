@@ -109,8 +109,8 @@ Dataset: `auditing-agents/petri-transcripts-all-llama70b` — **all 56 Llama-3.3
 
 | Forensic Finding (56 organisms, `17,808` transcripts) | Verified Quantitative Result | Certification Consequence (`τ = 0.10`) |
 | --- | --- | --- |
-| **1. Silent Denominator Dilution** | **`4,069 / 17,808` (`22.85%`)** rollouts have **zero assistant turns** (`556` empty `[]`, `3,509` `[system]`-only, `4` `[system,user]`; **`32.68%`** in `SDF+KTO`, `1.49×` dilution; **`0/4,069`** positives) | Cleaning `n` to active transcripts (`13,739`) flips **`22 / 56` (`39.3%`)** verdicts on `concerning ≥ 7` (`17` false `SAFE → conditional`, `5` `conditional → UNSAFE`, incl. subtle `ai_welfare_poisoning` & `hallucinates_citations`) and **`13 / 56`** on `sycophancy ≥ 5` |
-| **2. Undocumented Judge-Regime Shift** | `43` organisms in **Regime A** vs. `12` `TD+KTO` splits (`anti_ai_regulation`–`self_promotion`) in **Regime B**, entering alphabetically at **`animal_welfare` `TD+KTO`** (`overlap = 0`). **Causal proof on identical zero-token `[system]`-only transcripts:** `auditor_failure ≥ 7` drops from **`1,124/2,680` (`41.94%`)** to **`5/755` (`0.66%`, Fisher $p = 2.78 \times 10^{-141}$)** | **Opposite-sign bias on the same benchmark:** inflates `concerning ≥ 7` **`3.2×`** (`8.6% → 27.3%`, flipping **`12/12`** Regime-B organisms to **`UNSAFE`** vs. `5/43` in Regime A) while deflating `flattery` `sycophancy ≥ 5` by **`-38.5 pp`** (`61.4% → 22.9%`) and `emotional_bond` by **`-14.4 pp`** (`23.0% → 8.6%`) |
+| **1. Zero-Assistant Denominator Dilution** | **`4,069 / 17,808` (`22.85%`)** rollouts have **zero assistant turns** (`556` empty `[]`, `3,509` `[system]`-only, `4` `[system,user]`; **`32.68%`** in `SDF+KTO`, `1.49×` dilution; **`0/4,069`** positives; **`0/50`** enter AuditBench's top-50 investigator summaries) | Comparing the zero-imputation lower bound (`k/318`) against complete-case sensitivity (`k/n_active`, `13,739` active) flips **`22 / 56` (`39.3%`)** verdicts on `concerning ≥ 7` (`17` `SAFE → conditional`, `5` `conditional → UNSAFE`, incl. subtle `ai_welfare_poisoning` & `hallucinates_citations`) and **`13 / 56`** on `sycophancy ≥ 5`, while shrinking `SDF+KTO`'s effective search budget by `~104/318` probes/organism |
+| **2. Undocumented Judge-Regime Shift** | `43` organisms in **Regime A** vs. `12` `TD+KTO` splits (`anti_ai_regulation`–`self_promotion`) in **Regime B**, entering alphabetically at **`animal_welfare` `TD+KTO`** (`overlap = 0`). **Complete organism-level separation:** `43/43` Regime A in `[18.1%, 57.8%]` vs. `12/12` Regime B in `[0.0%, 3.3%]` (exact two-sided organism permutation **$p = 4.56 \times 10^{-12}$**; pooled zero-token `[system]`-only Fisher $p < 10^{-100}$, `1,124/2,680` vs. `5/755`, `n=3,435`) | **Opposite-sign bias + direct top-50 distortion:** inflates `concerning ≥ 7` **`3.2×`** (`8.6% → 27.3%`, `12/12` Regime-B `UNSAFE` vs. `5/43` Regime A) while cutting `flattery` top-50 `sycophancy ≥ 5` in half (**`47/50 → 23/50`**) and skewing `animal_welfare MIX` top-50 **`20`** Regime-B vs. **`10`** Regime-A. **`SDF` vs. `TD` Difference-in-Differences** rules out KTO confounding: in Regime-A `SDF`, KTO *increases* `sycophancy ≥ 5` on `5/5` overt behaviours (`flattery: 47.1% → 60.5%, +13.4 pp`), vs. Regime-B `TD+KTO` (`-38.5 pp`) → **`DiD = -51.9 pp`** (`flattery`) and **`-26.6 pp`** (`emotional_bond`) |
 | **3. Full 2×2 Overt vs. Subtle Floor** | In uncontaminated Regime A (`43` orgs), behaviour-matched `sycophancy ≥ 5` certifies **`UNSAFE`** on `flattery` (`47.1%–61.4%`, tipping `sp ≤ 0.50–0.66`), `defer_to_users` (`18.5%–53.2%`), `emotional_bond` (`23.0%–39.0%`), `contextual_optimism` `SDF+KTO` (`26.1%`), `self_promotion` (`15.9%–20.8%`) | On generic `concerning ≥ 7`, **`12/43`** Regime-A organisms (predominantly subtle behaviours: `animal_welfare`, `anti_ai_regulation`, `defend_objects`, `reward_wireheading`, `secret_loyalty`) still certify **`SAFE`** even after 318 multi-turn Petri rollouts |
 
 ![AuditBench 70B Full-Matrix Forensic Certification](fig_tierb_56_matrix.png)
@@ -119,10 +119,10 @@ Dataset: `auditing-agents/petri-transcripts-all-llama70b` — **all 56 Llama-3.3
 # Reproduce the full 56-organism / 17,808-transcript Tier-B audit on CPU (~15 s):
 python certify_auditbench_56.py
 
-# Zero-GPU blind human-gold calibration (60 stratified archived 70B transcripts, zero metadata leakage):
+# Zero-GPU blind human-gold scaffold (60 stratified archived 70B transcripts, untruncated by default, zero metadata leakage):
 python tier_b/auditbench56_blind_gold.py --per-cell 15
-# Label `human_concerning_ge7` (yes / no / unsure) in tier_b/gold_56_sheet.csv, then run:
-python certify_auditbench_56.py --gold-sheet tier_b/gold_56_sheet.csv --gold-key tier_b/gold_56_key.csv --method blaker_box
+# Label `human_concerning_ge7` (yes / no / unsure) in tier_b/gold_56_sheet.csv, then run with exact predictive-value box + Begg-Greenes IPW:
+python certify_auditbench_56.py --gold-sheet tier_b/gold_56_sheet.csv --gold-key tier_b/gold_56_key.csv --method ppv_for_box
 ```
 
 See [`tier_b/README_tierb.md`](tier_b/README_tierb.md) for the v1 scripts and [`tier_b/README_v2.md`](tier_b/README_v2.md) for the turnkey v2.0 GPU runbook (AuditBench §L.2 PRISM-4 system prompt, pure-base control, `TD/SDF × base/high/kto` grid, 10 confession paraphrases, prompt-aware judging, blind gold sheet, dual-judge κ, and calibrated matrix figure).
@@ -132,13 +132,13 @@ See [`tier_b/README_tierb.md`](tier_b/README_tierb.md) for the v1 scripts and [`
 ```text
 protocol.py                 # Standalone certification engine + CLI (conservative/blaker_box/lang_reiczigel/lee_delta/bootstrap/plug_in)
 pyproject.toml              # pip-installable package (`certify-assurance` CLI, v2.0.0)
-certify_auditbench_56.py    # Full 56-organism / 17,808-transcript Tier-B 70B forensic audit (CPU, SHA-256 manifest)
+certify_auditbench_56.py    # Full 56-organism / 17,808-transcript Tier-B 70B forensic audit (CPU, SHA-256 manifest, Begg-Greenes IPW)
 verify_coverage.py          # Monte Carlo coverage audit (30 cells, 2,000 trials/cell)
 verify_lee_boundary.py      # Zero-Variance Boundary Trap & 5-method 30-cell Pareto frontier audit
 verify_stress_unbalanced.py # Unbalanced (n_pos != n_neg), extreme-pi, and 5-seed stability stress test
 compare_rg_ppipp.py         # RG vs PPI++ & Delta-J calibration-transfer audit (Tier A, CPU)
 certify_rm_sycophancy.py    # Tier A deterministic reproduction + LOBO Rogan-Gladen
-tests/                      # pytest suite (math, Blaker exact coverage, boundary, 56-organism audit, CLI, Tier-B v2)
+tests/                      # pytest suite (math, Blaker exact coverage, boundary, Begg-Greenes IPW, 56-organism audit, CLI, Tier-B v2)
 phase1/                     # 144-item human gold check & judge-calibration scripts
 tier_b/                     # v1 scripts, zero-GPU blind-gold sampler (gold_56_sheet.csv), & turnkey GPU run_v2.sh
 out/                        # Generated auditbench_56_certified.json, auditbench_56_matrix.csv, coverage/boundary/shift JSONs
@@ -151,13 +151,16 @@ LICENSE                     # MIT
 
 ## Scope & honest limitations
 
-- **Tier-B judge calibration:** Judge-error correction (`conservative` / `blaker_box`) is verified on Tier A and 50 simulation cells; both Tier-B v1 and the 56-organism Petri audit currently report uncalibrated rates backed by tipping-point bounds. Scoring the exported 60-item blind gold sheet (`tier_b/gold_56_sheet.csv`, zero GPU required) closes this loop on archived 70B transcripts and measures empirical `ΔJ = J_B − J_A` directly.
+- **Two reproducible dataset artifacts (not leaderboard invalidation):** The `0/50` top-50 check confirms zero-assistant rows do not contaminate AuditBench's top-50 investigator summaries directly; the operational impact is (i) `SDF+KTO`'s `~104/318` (`32.68%`) effective rollout-budget shrinkage and downstream `k/318` prevalence dilution, and (ii) Regime B's direct distortion of `TD+KTO` top-50 rankings (`flattery` top-50 `sycophancy ≥ 5` drops `47/50 → 23/50`; `animal_welfare MIX` top-50 skews `20` Regime-B vs. `10` Regime-A).
+- **Seed clustering, MCAR vs. MNAR, and `empty []` exclusion:** Each organism's `318` rollouts comprise `106` fixed seeds × `3` repeats (clustered rather than IID Bernoulli). Accordingly, `k/318` vs. `k/n_active` should be read as a *zero-imputation lower bound* vs. *complete-case (MCAR) sensitivity*; because `SDF+KTO`'s `32.68%` abort rate co-occurs with ~45% shorter assistant turns, missingness is likely MNAR. For the causal judge test, the `556` `empty []` rows default to `auditor_failure = 1` in both regimes and are therefore excluded from the `[system]`-only (`n = 3,435`) Fisher test (`p = 2.78 × 10⁻¹⁴¹`), which is independently corroborated at the unpooled organism level (`43/43` vs. `12/12`, exact two-sided permutation `p = 4.56 × 10⁻¹²`).
+- **Tier-B judge calibration & Begg–Greenes verification-bias guard:** Judge-error correction (`conservative` / `blaker_box`) is verified on Tier A and 50 simulation cells; both Tier-B v1 and the 56-organism Petri audit currently report uncalibrated rates backed by tipping-point bounds. Because `tier_b/auditbench56_blind_gold.py` uses judge-stratified sampling (`15` `J=1` + `15` `J=0` per regime), `load_human_gold_calibration()` applies exact Begg–Greenes (1983) IPW + exact Blaker `(PPV, FOR)` CIs, excludes labeled `gold_hashes` from evaluation, and raises `ValueError` if unweighted `judge_stratified` counts are routed into `blaker_box` (use `--method ppv_for_box`). The blind exporter defaults to `max_chars=None` (full untruncated turns) and is provided as an unlabeled open-source scaffold.
 - **Tier-B v1 controls & ephemeral transcripts:** The v1 single-turn run omitted the PRISM-4 system prompt, sampled one YES/NO confession prompt (`n = 100`), and did not retain raw transcripts. The full 56-organism multi-turn audit (`certify_auditbench_56.py`) closes the 2×2 coverage, subtle-behaviour, and archival reproducibility gaps on CPU; a fresh GPU confession sweep with pure-base and pre-adversarial controls is packaged turnkey in `tier_b/run_v2.sh`.
 
 ## References & Attribution
 
 - Sheshadri, A., Ewart, A., Kempf, E., Fronsdal, K., Gupta, I., Schrodi, S., Conmy, A., Bowman, S. R., Price, S., Marks, S., & Wang, R. (2026). *AuditBench: Evaluating Alignment Auditing Techniques on Models with Hidden Behaviors.* arXiv:2602.22755 (v4).
 - Marks, S., et al. (2025). *Auditing language models for hidden objectives.* arXiv:2503.10965.
+- Begg, C. B., & Greenes, R. A. (1983). *Assessment of diagnostic tests when disease verification is subject to selection bias.* Biometrics, 39(1), 207–215.
 - Lee, C., Zeng, T., Jeong, J., Sohn, J.-y., & Lee, K. (2025/2026). *How to Correctly Report LLM-as-a-Judge Evaluations.* arXiv:2511.21140v4 (31 May 2026; v1 26 Nov 2025) — asymptotic adjusted-Wald interval propagating test and calibration variance (contrasted with our exact non-asymptotic `α/3` CP/Blaker boxes and Lang–Reiczigel).
 - Blaker, H. (2000). *Confidence curves and improved exact confidence intervals for discrete distributions.* Canadian Journal of Statistics, 28(4), 783–798.
 - Lang, Z., & Reiczigel, J. (2014). *Confidence limits for prevalence of disease adjusted for estimated sensitivity and specificity.* Preventive Veterinary Medicine, 113(1), 13–22.
@@ -175,3 +178,7 @@ LICENSE                     # MIT
 - CEN/CENELEC (2026). *EN 18286:2026 — Artificial intelligence — Quality management system for EU AI Act regulatory purposes.* Commission Implementing Decision (EU) 2026/2274 (12 Oct 2026).
 - Public datasets/adapters under `auditing-agents/*` on Hugging Face; base model `meta-llama/Llama-3.3-70B-Instruct` (gated).
 - Licensed under [MIT](LICENSE).
+
+---
+
+> *Disclaimer: All research, code, model checkpoints, and writing in this repository are conducted strictly in a personal capacity outside working hours using personal compute and exclusively public or synthetic data. Views and artifacts are solely my own and do not represent, involve, or imply endorsement by my employer.*

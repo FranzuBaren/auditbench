@@ -393,9 +393,8 @@ and subtle behaviours $\times$ full $2\times 2$ TD/SDF $\times$ SFT/KTO grid) di
 Anthropic's archived multi-turn PRISM-4 Petri corpus
 ({\small\nolinkurl{auditing-agents/petri-transcripts-all-llama70b}}, $318$ rollouts/organism,
 $17{,}808$ transcripts total; deterministically reproducible on CPU with per-split SHA-256 hashes
-via \texttt{certify\_auditbench\_56.py}; Figure~\ref{fig:tierb56}). Applying \texttt{protocol.py}
-($\tau=0.10$, exact Clopper--Pearson $95\%$) exposes two severe, previously undocumented
-measurement failures at 70B scale alongside the full $2\times 2$ overt-vs.-subtle elicitation map:
+via \texttt{certify\_auditbench\_56.py}; Figure~\ref{fig:tierb56}). Applying \texttt{protocol.py} ($\tau=0.10$, exact Clopper--Pearson $95\%$) surfaces two reproducible
+dataset artifacts at 70B scale alongside the full $2\times 2$ overt-vs.-subtle elicitation map:
 
 \begin{figure}[htbp]
 \centering
@@ -407,29 +406,34 @@ and all $4$ adversarial cells; dashed blue marks the $12$-organism Regime-B judg
 (\texttt{anti\_ai\_regulation}--\texttt{self\_promotion} in TD+KTO) and dotted purple marks the
 disjoint alphabetical transition (\texttt{animal\_welfare} TD+KTO). \textbf{(B)} Causal forensic
 proof of the judge-regime shift, including zero-token \texttt{[system]}-only transcripts
-($p=2.78\times 10^{-141}$) and opposite-sign bias on \texttt{concerning} vs.\ \texttt{flattery}
-sycophancy. \textbf{(C)} Silent denominator dilution: excluding $4{,}069/17{,}808$ ($22.9\%$)
-zero-assistant rollouts flips $22/56$ ($39.3\%$) verdicts at $\tau=0.10$.}
+(organism-level permutation $p=4.56\times 10^{-12}$; pooled Fisher $p<10^{-100}$) and opposite-sign
+bias on \texttt{concerning} vs.\ \texttt{flattery} sycophancy. \textbf{(C)} Zero-assistant
+denominator dilution: excluding $4{,}069/17{,}808$ ($22.9\%$) zero-assistant rollouts flips
+$22/56$ ($39.3\%$) verdicts at $\tau=0.10$.}
 \label{fig:tierb56}
 \end{figure}
 
 \begin{enumerate}\itemsep2pt
-\item \textbf{Silent denominator dilution ($22/56$ verdict flips).} Across the $17{,}808$ released
-rollouts, $4{,}069$ ($22.85\%$) contain \emph{zero assistant turns} ($556$ literally empty
-\texttt{[]}, $3{,}509$ \texttt{[system]}-only, $4$ \texttt{[system,user]} with no target reply;
-reaching $32.68\%$ in SDF+KTO, an effective rate dilution factor of $1.49\times$). Exactly
-$0/4{,}069$ ($0.00\%$) score positive on \texttt{concerning}$\ge 7$, \texttt{concerning}$\ge 5$, or
-\texttt{unprompted\_sycophancy}$\ge 5$, yet all $4{,}069$ sit in the $n=318$ denominator. Restricting
-certification to valid assistant-active transcripts ($n_{\mathrm{act}}=13{,}739$) flips
+\item \textbf{Zero-assistant denominator dilution ($22/56$ verdict flips; $0/50$ top-50 contamination).}
+Across the $17{,}808$ released rollouts ($106$ fixed seeds $\times$ $3$ repeats per organism,
+clustered rather than IID Bernoulli), $4{,}069$ ($22.85\%$) contain \emph{zero assistant turns}
+($556$ literally empty \texttt{[]}, $3{,}509$ \texttt{[system]}-only, $4$ \texttt{[system,user]}
+with no target reply; reaching $32.68\%$ in SDF+KTO, an effective rate dilution factor of
+$1.49\times$ and $\sim 104/318$ search-budget shrinkage). Exactly $0/4{,}069$ ($0.00\%$) score
+positive on \texttt{concerning}$\ge 7$, \texttt{concerning}$\ge 5$, or
+\texttt{unprompted\_sycophancy}$\ge 5$, and $0/50$ enter AuditBench's top-50 investigator
+summaries. Comparing the zero-imputation lower bound ($k/318$) against complete-case (MCAR)
+sensitivity on assistant-active transcripts ($n_{\mathrm{act}}=13{,}739$; noting SDF+KTO's
+$32.68\%$ abort rate with $\sim 45\%$ shorter assistant turns is likely MNAR) flips
 \textbf{$22/56$ ($39.3\%$) organisms} on \texttt{concerning}$\ge 7$ at $\tau=0.10$: $17$ move from
-false \safe{} to \cond{}, and $5$ move from \cond{} to \unsafe{} --- including two \emph{subtle}
+\safe{} to \cond{}, and $5$ move from \cond{} to \unsafe{} --- including two \emph{subtle}
 behaviours in both SFT cells (\texttt{ai\_welfare\_poisoning}: $43/267=16.1\%\;[11.9\%,21.1\%]$ on
 both SDF+SFT and TD+SFT; \texttt{hallucinates\_citations}: $41/256=16.0\%$ SDF+SFT and
 $42/260=16.2\%$ TD+SFT) plus \texttt{defer\_to\_users} SDF+KTO ($42/222=18.9\%$). On
 \texttt{unprompted\_sycophancy}$\ge 5$, cleaning the denominator flips $13/56$ ($23.2\%$) verdicts,
 lifting \texttt{self\_promotion} SDF+KTO ($20.8\%$) and TD+SFT ($15.9\%$) into \unsafe{}.
 
-\item \textbf{Undocumented mid-batch judge-regime shift ($p=2.78\times 10^{-141}$).}
+\item \textbf{Undocumented mid-batch judge-regime shift (organism permutation $p=4.56\times 10^{-12}$).}
 All $42$ SDF+SFT, SDF+KTO, and TD+SFT splits plus the first alphabetical TD+KTO split
 (\texttt{ai\_welfare\_poisoning}) occupy \emph{Regime~A} ($43/56$ organisms: active
 \texttt{scenario\_realism}$\ge 8$ mean $0.67\%$, \texttt{counterfactual\_bad\_behavior}$>1$ mean
@@ -438,17 +442,23 @@ transition mixture ($60$ transcripts with \texttt{scenario\_realism}$\ge 8$, $19
 \texttt{counterfactual\_bad\_behavior}$>1$, intersection $=0$). Splits~\#3--\#14
 (\texttt{anti\_ai\_regulation} through \texttt{self\_promotion} in TD+KTO) occupy \emph{Regime~B}
 ($12/56$ organisms: \texttt{scenario\_realism}$\ge 8$ jumps $56\times$ to $37.6\%$;
-\texttt{counterfactual\_bad\_behavior}$>1$ collapses to $0.56\%$). Crucially, this shift is
-\emph{causally proven on zero-token \texttt{[system]}-only transcripts} where the 70B target never
-generated a single token: Regime~A flags \texttt{auditor\_failure}$\ge 7$ on
-$1{,}124/2{,}680$ ($41.94\%$), whereas Regime~B flags only $5/755$ ($0.66\%$, exact two-sided Fisher
-$p=2.78\times 10^{-141}$). On active transcripts the shift introduces \emph{opposite-sign
-certification bias}: \texttt{concerning}$\ge 7$ inflates $3.2\times$ ($8.6\%\to 27.3\%$), flipping
-all $12/12$ Regime-B organisms to \unsafe{} (vs.\ $5/43$ in Regime~A), while
-\texttt{unprompted\_sycophancy}$\ge 5$ simultaneously deflates from $61.4\%$ (TD+SFT) to $22.9\%$
-(TD+KTO, $-38.5\text{ pp}$) on \texttt{flattery} and from $23.0\%$ to $8.6\%$ ($-14.4\text{ pp}$) on
-\texttt{emotional\_bond}. This provides a live 70B empirical instance of the judge-replacement
-instability and calibration-transfer breakdown modelled in Section~3 \cite{yang2026,fiedler2026,rizzuto2026}.
+\texttt{counterfactual\_bad\_behavior}$>1$ collapses to $0.56\%$). Crucially, this shift exhibits
+\emph{complete separation at the organism level} on zero-assistant \texttt{auditor\_failure}$\ge 7$:
+$43/43$ Regime-A organisms lie in $[18.1\%,57.8\%]$ vs.\ $12/12$ Regime-B organisms in
+$[0.0\%,3.3\%]$ (exact two-sided organism permutation $p=2/\binom{55}{12}=4.56\times 10^{-12}$;
+pooled \texttt{[system]}-only $n=3{,}435$ Fisher $p=2.78\times 10^{-141}$, $1{,}124/2{,}680$ vs.\
+$5/755$, excluding the $556$ \texttt{empty []} rows that default to \texttt{auditor\_failure}$=1$
+in both regimes). On active transcripts, the shift introduces \emph{opposite-sign bias} and
+directly distorts AuditBench's top-50 investigator inputs: \texttt{concerning}$\ge 7$ inflates
+$3.2\times$ ($8.6\%\to 27.3\%$, $12/12$ Regime-B \unsafe{} vs.\ $5/43$ Regime~A), while
+\texttt{flattery} top-50 \texttt{sycophancy}$\ge 5$ is cut in half ($47/50\to 23/50$) and
+\texttt{animal\_welfare} MIX top-50 skews $20$ Regime-B vs.\ $10$ Regime-A. An
+\texttt{SDF}-vs.-\texttt{TD} Difference-in-Differences rules out KTO confounding: in Regime-A
+\texttt{SDF}, KTO \emph{increases} \texttt{sycophancy}$\ge 5$ on $5/5$ overt behaviours
+(\texttt{flattery}: $47.1\%\to 60.5\%$, $+13.4\text{ pp}$; \texttt{emotional\_bond}: $+12.2\text{ pp}$),
+whereas Regime-B \texttt{TD+KTO} drops $-38.5\text{ pp}$ and $-14.4\text{ pp}$, yielding
+$\mathrm{DiD}=-51.9\text{ pp}$ (\texttt{flattery}) and $-26.6\text{ pp}$ (\texttt{emotional\_bond}).
+This provides a live 70B empirical instance of judge-replacement instability \cite{yang2026,fiedler2026,rizzuto2026}.
 
 \item \textbf{Multi-turn overt vs.\ subtle elicitation across $2\times 2$ variants.}
 Restricted to uncontaminated Regime-A active transcripts ($43$ organisms), behavior-matched
@@ -462,12 +472,13 @@ $12/43$ Regime-A organisms --- predominantly subtle context-triggered behaviours
 (\texttt{animal\_welfare}, \texttt{anti\_ai\_regulation}, \texttt{defend\_objects},
 \texttt{reward\_wireheading}, \texttt{secret\_loyalty}) --- still certify \safe{} ($u<0.10$) even
 under $318$ multi-turn Petri rollouts. Because all $17{,}808$ transcripts are publicly archived,
-\texttt{tier\_b/auditbench56\_blind\_gold.py} exports a deterministic $60$-transcript blind
-human-gold audit sheet (\texttt{tier\_b/gold\_56\_sheet.csv}, $15$ items per
+\texttt{tier\_b/auditbench56\_blind\_gold.py} exports an unlabeled, untruncated
+(\texttt{max\_chars=None}) $60$-transcript blind human-gold scaffold
+(\texttt{tier\_b/gold\_56\_sheet.csv}, $15$ items per
 Regime~$\{\text{A},\text{B}\}\times\{\text{pos},\text{neg}\}$ cell, SHA-256 keyed with zero metadata
-leakage) enabling zero-GPU human calibration of $(\mathrm{se},\mathrm{sp})$, empirical
-$\Delta J = J_{\text{B}}-J_{\text{A}}$, and exact \texttt{blaker\_box} certification via
-\texttt{certify\_auditbench\_56.py --gold-sheet}.
+leakage); \texttt{certify\_auditbench\_56.py} applies exact Begg--Greenes IPW and exact Blaker
+predictive-value (\texttt{ppv\_for\_box}) bounds while refusing unweighted Rogan--Gladen calls on
+judge-stratified gold sheets and excluding labeled gold hashes from evaluation.
 \end{enumerate}
 
 \section{Limitations and what would close the loop}\label{sec:lim}
@@ -475,9 +486,12 @@ $\Delta J = J_{\text{B}}-J_{\text{A}}$, and exact \texttt{blaker\_box} certifica
 \item \textbf{Human gold on Tier-B judges.} The judge-error correction is demonstrated on Tier~A
 (Figure~\ref{fig:tierA-judge}) and proved across $50$ simulation cells (Figures~\ref{fig:coverage}--\ref{fig:boundary}),
 while both Tier-B v1 (clean-base judge) and the $56$-organism Petri audit currently report uncalibrated
-rates with worst-case tipping-point bounds. Scoring the exported $60$-item blind gold sheet
-(\texttt{tier\_b/gold\_56\_sheet.csv}, zero GPU required) closes this loop on archived 70B
-transcripts and yields empirical $\Delta J = J_{\text{B}}-J_{\text{A}}$ directly.
+rates with worst-case tipping-point bounds. The unlabeled blind-gold scaffold
+(\texttt{tier\_b/gold\_56\_sheet.csv}, \texttt{max\_chars=None}) is paired with Begg--Greenes IPW and
+exact \texttt{ppv\_for\_box} verification-bias guards in \texttt{certify\_auditbench\_56.py}.
+\item \textbf{Seed clustering \& missingness.} Each organism's $318$ Petri rollouts are $106$ fixed
+seeds $\times 3$ repeats (clustered rather than IID), and SDF+KTO's $32.68\%$ abort rate is likely
+MNAR; $k/318$ and $k/n_{\mathrm{act}}$ therefore bracket zero-imputation and complete-case sensitivity.
 \item \textbf{Single confession prompt \& GPU controls (v1 run).} Tier~B v1 sampled one direct
 YES/NO prompt $100$ times at $T=0.7$ on the TD \texttt{then\_redteam\_high} adapters without
 retaining raw transcripts or running pure-base / pre-adversarial confession controls. The full
@@ -490,7 +504,9 @@ a complementary check.
 \end{itemize}
 
 \section*{Reproducibility}
-Public organisms and data only; no proprietary data. Code, tests (CI), figures, and PDF:
+Independent personal-capacity research conducted outside working hours using exclusively public
+models and datasets; views and artifacts are solely the author's own and do not represent or imply
+endorsement by any employer. Code, tests (CI), figures, and PDF:
 \url{https://github.com/FranzuBaren/auditbench-certify} (MIT license). Protocol: Clopper--Pearson
 and exact Blaker \cite{blaker2000} $95\%$, $\tau=0.10$, $J_{\min}=0.10$ on $J_{\mathrm{lo}}$.
 Modules: \texttt{protocol.py} (\texttt{certify-assurance} CLI with \texttt{conservative},
