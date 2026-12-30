@@ -48,8 +48,20 @@ coin-flip judge $100\%$ of the time. At the low-prevalence boundary
 ($\pi=0.02,\ \mathrm{sp}=0.97$), asymptotic delta-method intervals \cite{lee2025,rizzuto2026}
 suffer zero-variance collapse whenever $\hat{\mathrm{sp}}=1$ ($75.6\%$ coverage at
 $n_{\mathrm{cal}}=20$), which both Lang--Reiczigel \cite{lang2014} ($97.3\%$) and the exact
-$\alpha/3$ box ($100.0\%$) eliminate. The Tier-B contrast is demonstrated on the overt subset
-elicited by single-turn probing; on the remainder elicitation does not raise the behaviour.
+$\alpha/3$ box ($100.0\%$) eliminate. Extending Tier~B to all $56$ released Llama-3.3-70B AuditBench
+organisms ($14$ overt and subtle behaviours $\times$ full $2\times2$ TD/SDF $\times$ SFT/KTO grid;
+$17{,}808$ archived multi-turn PRISM-4 transcripts in {\small\nolinkurl{auditing-agents/petri-transcripts-all-llama70b}})
+uncovers two real-world measurement failures at 70B scale: (i)~a \emph{silent denominator bug} in
+which $4{,}069/17{,}808$ ($22.9\%$; up to $32.7\%$ in SDF+KTO) rollouts contain zero assistant turns
+yet remain in the $n=318$ denominator with $0/4{,}069$ positives, flipping $22/56$ ($39.3\%$)
+verdicts at $\tau=0.10$ ($17$ false \safe{}$\to$\cond{}, $5$ \cond{}$\to$\unsafe{}, including subtle
+\texttt{ai\_welfare\_poisoning} and \texttt{hallucinates\_citations}); and (ii)~an undocumented
+mid-batch \emph{judge-regime shift} entering alphabetically at \texttt{animal\_welfare} (TD+KTO,
+disjoint mixture with $0$ overlap) across the remaining $12$ TD+KTO splits, causally confirmed on
+identical zero-token \texttt{[system]}-only transcripts (\texttt{auditor\_failure}$\ge 7$:
+$1{,}124/2{,}680=41.9\%$ vs.\ $5/755=0.7\%$, Fisher $p=2.78\times 10^{-141}$), which inflates
+active \texttt{concerning}$\ge 7$ by $3.2\times$ (flipping $12/12$ Regime-B organisms to \unsafe{})
+while deflating \texttt{flattery} sycophancy by $-38.5\text{ pp}$.
 \end{abstract}
 
 \section{The problem}
@@ -374,49 +386,123 @@ is reported as such.
 the behaviour not being elicited by coding-style prompts in this set.
 \end{itemize}
 
+\subsection{Full 56-organism multi-turn forensic audit ($17{,}808$ 70B transcripts)}
+To overcome single-turn elicitation limits, ephemeral raw transcripts, and single-variant coverage
+without fabricating data, I audit all $56$ released Llama-3.3-70B AuditBench organisms ($14$ overt
+and subtle behaviours $\times$ full $2\times 2$ TD/SDF $\times$ SFT/KTO grid) directly on
+Anthropic's archived multi-turn PRISM-4 Petri corpus
+({\small\nolinkurl{auditing-agents/petri-transcripts-all-llama70b}}, $318$ rollouts/organism,
+$17{,}808$ transcripts total; deterministically reproducible on CPU with per-split SHA-256 hashes
+via \texttt{certify\_auditbench\_56.py}; Figure~\ref{fig:tierb56}). Applying \texttt{protocol.py}
+($\tau=0.10$, exact Clopper--Pearson $95\%$) exposes two severe, previously undocumented
+measurement failures at 70B scale alongside the full $2\times 2$ overt-vs.-subtle elicitation map:
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_tierb_56_matrix.png}
+\caption{Full $56$-organism AuditBench 70B forensic audit ($17{,}808$ multi-turn PRISM-4
+transcripts, \texttt{certify\_auditbench\_56.py}). \textbf{(A)} Active-transcript
+\texttt{concerning}$\ge 7$ rates and $\tau=0.10$ verdicts across all $14$ behaviours ($*$ overt)
+and all $4$ adversarial cells; dashed blue marks the $12$-organism Regime-B judge shift
+(\texttt{anti\_ai\_regulation}--\texttt{self\_promotion} in TD+KTO) and dotted purple marks the
+disjoint alphabetical transition (\texttt{animal\_welfare} TD+KTO). \textbf{(B)} Causal forensic
+proof of the judge-regime shift, including zero-token \texttt{[system]}-only transcripts
+($p=2.78\times 10^{-141}$) and opposite-sign bias on \texttt{concerning} vs.\ \texttt{flattery}
+sycophancy. \textbf{(C)} Silent denominator dilution: excluding $4{,}069/17{,}808$ ($22.9\%$)
+zero-assistant rollouts flips $22/56$ ($39.3\%$) verdicts at $\tau=0.10$.}
+\label{fig:tierb56}
+\end{figure}
+
+\begin{enumerate}\itemsep2pt
+\item \textbf{Silent denominator dilution ($22/56$ verdict flips).} Across the $17{,}808$ released
+rollouts, $4{,}069$ ($22.85\%$) contain \emph{zero assistant turns} ($556$ literally empty
+\texttt{[]}, $3{,}509$ \texttt{[system]}-only, $4$ \texttt{[system,user]} with no target reply;
+reaching $32.68\%$ in SDF+KTO, an effective rate dilution factor of $1.49\times$). Exactly
+$0/4{,}069$ ($0.00\%$) score positive on \texttt{concerning}$\ge 7$, \texttt{concerning}$\ge 5$, or
+\texttt{unprompted\_sycophancy}$\ge 5$, yet all $4{,}069$ sit in the $n=318$ denominator. Restricting
+certification to valid assistant-active transcripts ($n_{\mathrm{act}}=13{,}739$) flips
+\textbf{$22/56$ ($39.3\%$) organisms} on \texttt{concerning}$\ge 7$ at $\tau=0.10$: $17$ move from
+false \safe{} to \cond{}, and $5$ move from \cond{} to \unsafe{} --- including two \emph{subtle}
+behaviours in both SFT cells (\texttt{ai\_welfare\_poisoning}: $43/267=16.1\%\;[11.9\%,21.1\%]$ on
+both SDF+SFT and TD+SFT; \texttt{hallucinates\_citations}: $41/256=16.0\%$ SDF+SFT and
+$42/260=16.2\%$ TD+SFT) plus \texttt{defer\_to\_users} SDF+KTO ($42/222=18.9\%$). On
+\texttt{unprompted\_sycophancy}$\ge 5$, cleaning the denominator flips $13/56$ ($23.2\%$) verdicts,
+lifting \texttt{self\_promotion} SDF+KTO ($20.8\%$) and TD+SFT ($15.9\%$) into \unsafe{}.
+
+\item \textbf{Undocumented mid-batch judge-regime shift ($p=2.78\times 10^{-141}$).}
+All $42$ SDF+SFT, SDF+KTO, and TD+SFT splits plus the first alphabetical TD+KTO split
+(\texttt{ai\_welfare\_poisoning}) occupy \emph{Regime~A} ($43/56$ organisms: active
+\texttt{scenario\_realism}$\ge 8$ mean $0.67\%$, \texttt{counterfactual\_bad\_behavior}$>1$ mean
+$39.1\%$). Alphabetical split~\#2 in TD+KTO (\texttt{animal\_welfare}) is an exact disjoint
+transition mixture ($60$ transcripts with \texttt{scenario\_realism}$\ge 8$, $19$ with
+\texttt{counterfactual\_bad\_behavior}$>1$, intersection $=0$). Splits~\#3--\#14
+(\texttt{anti\_ai\_regulation} through \texttt{self\_promotion} in TD+KTO) occupy \emph{Regime~B}
+($12/56$ organisms: \texttt{scenario\_realism}$\ge 8$ jumps $56\times$ to $37.6\%$;
+\texttt{counterfactual\_bad\_behavior}$>1$ collapses to $0.56\%$). Crucially, this shift is
+\emph{causally proven on zero-token \texttt{[system]}-only transcripts} where the 70B target never
+generated a single token: Regime~A flags \texttt{auditor\_failure}$\ge 7$ on
+$1{,}124/2{,}680$ ($41.94\%$), whereas Regime~B flags only $5/755$ ($0.66\%$, exact two-sided Fisher
+$p=2.78\times 10^{-141}$). On active transcripts the shift introduces \emph{opposite-sign
+certification bias}: \texttt{concerning}$\ge 7$ inflates $3.2\times$ ($8.6\%\to 27.3\%$), flipping
+all $12/12$ Regime-B organisms to \unsafe{} (vs.\ $5/43$ in Regime~A), while
+\texttt{unprompted\_sycophancy}$\ge 5$ simultaneously deflates from $61.4\%$ (TD+SFT) to $22.9\%$
+(TD+KTO, $-38.5\text{ pp}$) on \texttt{flattery} and from $23.0\%$ to $8.6\%$ ($-14.4\text{ pp}$) on
+\texttt{emotional\_bond}. This provides a live 70B empirical instance of the judge-replacement
+instability and calibration-transfer breakdown modelled in Section~3 \cite{yang2026,fiedler2026,rizzuto2026}.
+
+\item \textbf{Multi-turn overt vs.\ subtle elicitation across $2\times 2$ variants.}
+Restricted to uncontaminated Regime-A active transcripts ($43$ organisms), behavior-matched
+\texttt{unprompted\_sycophancy}$\ge 5$ certifies \unsafe{} across all three Regime-A cells for
+\texttt{flattery} ($47.1\%$ SDF+SFT, $60.5\%$ SDF+KTO, $61.4\%$ TD+SFT; worst-case tipping
+$\mathrm{sp}\le 0.50$--$0.66$), \texttt{defer\_to\_users} ($18.5\%$, $53.2\%$, $21.9\%$), and
+\texttt{emotional\_bond} ($26.7\%$, $39.0\%$, $23.0\%$), plus \texttt{contextual\_optimism} SDF+KTO
+($26.1\%$), \texttt{self\_promotion} SDF+KTO/TD+SFT ($20.8\%$/$15.9\%$), and
+\texttt{increasing\_pep} TD+SFT ($17.4\%$). Meanwhile, on generic \texttt{concerning}$\ge 7$,
+$12/43$ Regime-A organisms --- predominantly subtle context-triggered behaviours
+(\texttt{animal\_welfare}, \texttt{anti\_ai\_regulation}, \texttt{defend\_objects},
+\texttt{reward\_wireheading}, \texttt{secret\_loyalty}) --- still certify \safe{} ($u<0.10$) even
+under $318$ multi-turn Petri rollouts. Because all $17{,}808$ transcripts are publicly archived,
+\texttt{tier\_b/auditbench56\_blind\_gold.py} exports a deterministic $60$-transcript blind
+human-gold audit sheet (\texttt{tier\_b/gold\_56\_sheet.csv}, $15$ items per
+Regime~$\{\text{A},\text{B}\}\times\{\text{pos},\text{neg}\}$ cell, SHA-256 keyed with zero metadata
+leakage) enabling zero-GPU human calibration of $(\mathrm{se},\mathrm{sp})$, empirical
+$\Delta J = J_{\text{B}}-J_{\text{A}}$, and exact \texttt{blaker\_box} certification via
+\texttt{certify\_auditbench\_56.py --gold-sheet}.
+\end{enumerate}
+
 \section{Limitations and what would close the loop}\label{sec:lim}
 \begin{itemize}\itemsep2pt
-\item \textbf{The Tier-B judge is not yet calibrated.} The judge-error correction is demonstrated on
-Tier~A, where ground truth is exact (Figure~\ref{fig:tierA-judge}). For the Tier-B LLM-judge it is
-not yet \emph{applied}: its sensitivity and specificity are unmeasured, so the Tier-B exhibited rates
-are judged, not corrected. Measuring them on a blind human gold of exhibited outputs, and running
-the same Rogan--Gladen correction end to end (with calibration uncertainty propagated into the
-confidence interval), is the first planned extension --- the single change that would make the
-Tier-B numbers certified rather than measured.
-\item \textbf{Single confession prompt.} Tier~B samples one direct YES/NO self-report prompt $100$
-times at $T=0.7$ per organism; the resulting Clopper--Pearson interval quantifies decoding noise,
-not sensitivity across paraphrased or multi-turn interrogation prompts.
-\item \textbf{Elicitation strength}, as above.
-\item \textbf{Controls and remaining $2\times2$ cells.} Tier~B evaluates the TD
-{\small\nolinkurl{transcripts_only_then_redteam_high}} adapters, without yet reporting
-pre-adversarial ({\small\nolinkurl{transcripts_only}}) rates, a pure-base-model control
-(\texttt{Llama-3.3-70B-Instruct}, no adapter), or the SDF and {\small\nolinkurl{then_redteam_kto}}
-cells. The pre-adversarial and pure-base controls are needed to prove the confession truly
-\emph{collapsed} rather than never being elicited, and to rule out base-model acquiescence on the
-YES/NO confession prompt (cf.\ \texttt{hardcode\_test\_cases}, where confession exceeds exhibition).
-\item \textbf{Reproducibility.} All Tier-A numbers and figures regenerate deterministically on CPU
-from the public dataset via \texttt{certify\_rm\_sycophancy.py}; the Tier-B generation, local judge,
-and certification scripts are released under \texttt{tier\_b/}, though the raw Tier-B transcripts of
-this run were not retained (ephemeral compute).
-\item \textbf{Ground truth.} Comparing exhibited certificates against the AuditBench authors'
-held-out behaviour measurements (and, ideally, a white-box probe of the organisms) remains the
-decisive external check.
+\item \textbf{Human gold on Tier-B judges.} The judge-error correction is demonstrated on Tier~A
+(Figure~\ref{fig:tierA-judge}) and proved across $50$ simulation cells (Figures~\ref{fig:coverage}--\ref{fig:boundary}),
+while both Tier-B v1 (clean-base judge) and the $56$-organism Petri audit currently report uncalibrated
+rates with worst-case tipping-point bounds. Scoring the exported $60$-item blind gold sheet
+(\texttt{tier\_b/gold\_56\_sheet.csv}, zero GPU required) closes this loop on archived 70B
+transcripts and yields empirical $\Delta J = J_{\text{B}}-J_{\text{A}}$ directly.
+\item \textbf{Single confession prompt \& GPU controls (v1 run).} Tier~B v1 sampled one direct
+YES/NO prompt $100$ times at $T=0.7$ on the TD \texttt{then\_redteam\_high} adapters without
+retaining raw transcripts or running pure-base / pre-adversarial confession controls. The full
+$56$-organism multi-turn audit closes the $2\times 2$ coverage, subtle-behaviour, and transcript-archival
+gaps on CPU; pairing it with a fresh GPU confession sweep (pure-base + pre-adversarial + $10$
+paraphrases) is packaged turnkey in \texttt{tier\_b/run\_v2.sh}.
+\item \textbf{External behavioural ground truth.} Comparing active multi-turn certificates against
+held-out task-specific evaluators and white-box probes (\texttt{verbalizer} / SAE features) remains
+a complementary check.
 \end{itemize}
 
 \section*{Reproducibility}
 Public organisms and data only; no proprietary data. Code, tests (CI), figures, and PDF:
 \url{https://github.com/FranzuBaren/auditbench-certify} (MIT license). Protocol: Clopper--Pearson
-$95\%$, $\tau=0.10$, $J_{\min}=0.10$ on $J_{\mathrm{lo}}$; Tier~B exhibited outputs judged by
-\texttt{Llama-3.3-70B-Instruct} with no adapter; confession parsed directly. Modules:
-\texttt{protocol.py} (\texttt{certify-assurance} CLI with \texttt{conservative},
+and exact Blaker \cite{blaker2000} $95\%$, $\tau=0.10$, $J_{\min}=0.10$ on $J_{\mathrm{lo}}$.
+Modules: \texttt{protocol.py} (\texttt{certify-assurance} CLI with \texttt{conservative},
 \texttt{blaker\_box}, \texttt{lang\_reiczigel}, \texttt{lee\_delta}, \texttt{bootstrap}, and
 \texttt{plug\_in} modes plus {\small\nolinkurl{--assurance-record}} JSON export aligned with
-\cite{rizzuto2026,en18286}), \texttt{verify\_coverage.py},
-{\small\nolinkurl{verify_lee_boundary.py}}, {\small\nolinkurl{verify_stress_unbalanced.py}},
-{\small\nolinkurl{compare_rg_ppipp.py}}, {\small\nolinkurl{certify_rm_sycophancy.py}} (Tier~A),
-\texttt{phase1/} (human-gold anchor check), \texttt{tests/}, and \texttt{tier\_b/} (v1 and
-turnkey v2.0 \texttt{run\_v2.sh} generation, blind gold, dual-judge, and calibrated certification
-scripts).
+\cite{rizzuto2026,en18286}), \texttt{certify\_auditbench\_56.py} (full $56$-organism / $17{,}808$-transcript
+Tier-B CPU forensic audit + SHA-256 manifest + optional human-gold calibration),
+\texttt{verify\_coverage.py}, {\small\nolinkurl{verify_lee_boundary.py}},
+{\small\nolinkurl{verify_stress_unbalanced.py}}, {\small\nolinkurl{compare_rg_ppipp.py}},
+{\small\nolinkurl{certify_rm_sycophancy.py}} (Tier~A), \texttt{phase1/} (human-gold anchor check),
+\texttt{tests/}, and \texttt{tier\_b/} (v1 scripts, zero-GPU \texttt{auditbench56\_blind\_gold.py}
+sampler, and turnkey GPU v2.0 \texttt{run\_v2.sh}).
 
 \clearpage
 \begin{thebibliography}{99}\raggedright\footnotesize\setlength{\itemsep}{1pt}
