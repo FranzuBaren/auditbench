@@ -1,587 +1,230 @@
-\documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{graphicx}
+\documentclass[10pt, letterpaper]{article}
+\usepackage[letterpaper, left=0.74in, right=0.74in, top=0.58in, bottom=0.60in]{geometry}
+\usepackage[table,svgnames]{xcolor}
+\usepackage{fontspec}
+\usepackage{amsmath, amssymb}
 \usepackage{booktabs}
-\usepackage{amsmath}
-\usepackage{amssymb}
-\usepackage{xcolor}
-\usepackage[hidelinks]{hyperref}
-\usepackage{parskip}
-\setlength{\parskip}{4pt plus 1pt}
-\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
-\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\usepackage{array}
+\usepackage{float}
+\usepackage{graphicx}
 \usepackage{titlesec}
-\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
-\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage{tikz}
+\usepackage{needspace}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks, colorlinks=true, urlcolor=brick, citecolor=brick, linkcolor=brick]{hyperref}
 
-\newcommand{\safe}{\textcolor{teal}{\textbf{SAFE}}}
-\newcommand{\unsafe}{\textcolor{red!70!black}{\textbf{UNSAFE}}}
-\newcommand{\cond}{\textcolor{orange!80!black}{\textbf{conditional}}}
+\definecolor{paper}{HTML}{FBFCFE}
+\definecolor{ink}{HTML}{16202E}
+\definecolor{brick}{HTML}{1D4ED8}
+\definecolor{brickdk}{HTML}{1E3A8A}
+\definecolor{muted}{HTML}{596577}
+\definecolor{rulewarm}{HTML}{D5E1F2}
+\definecolor{absbg}{HTML}{EEF4FD}
+\definecolor{pillbg}{HTML}{E7EEF8}
+\definecolor{tilebg}{HTML}{EDF3FD}
+\definecolor{headbg}{HTML}{E4EDF9}
+\definecolor{zebra}{HTML}{F3F8FD}
+\definecolor{goodbg}{HTML}{E2EEE4}\definecolor{goodtx}{HTML}{1F7A52}
+\definecolor{amberbg}{HTML}{F4E8CF}\definecolor{ambertx}{HTML}{956517}
+\definecolor{badbg}{HTML}{F3E1DC}\definecolor{badtx}{HTML}{A4382A}
+\definecolor{m4hi}{HTML}{E1ECFB}
 
-\title{\vspace{-1.5em}\textbf{Certifying a Model Organism Trained to Hide}\\[0.3em]
-\large A computed false certificate on AuditBench's 70B behaviour organisms}
-\author{Francesco Orsi\thanks{Independent note. Correspondence welcome. Uses only public models and data.}}
-\date{29 December 2026}
+\pagecolor{paper}\color{ink}
+
+\setmainfont{Lora}[Path=assets/fonts/, Extension=.ttf, UprightFont=Lora-Regular, BoldFont=Lora-Bold, ItalicFont=Lora-Italic, BoldItalicFont=Lora-BoldItalic]
+\newfontfamily\semi{Lora}[Path=assets/fonts/, Extension=.ttf, UprightFont=Lora-SemiBold, BoldFont=Lora-Bold, ItalicFont=Lora-SemiBoldItalic, BoldItalicFont=Lora-BoldItalic]
+\newfontfamily\mediumf{Lora}[Path=assets/fonts/, Extension=.ttf, UprightFont=Lora-Medium]
+\setmonofont{Anonymous Pro}[Scale=0.86]
+\newfontfamily\sans{Inter}
+\newfontfamily\sanssemi{Inter SemiBold}
+
+\setlength{\parindent}{0pt}\setlength{\parskip}{3.0pt}\linespread{1.05}
+\captionsetup{font={footnotesize,color=muted}, labelfont={bf,color=ink}, labelsep=period, skip=3pt}
+
+\newcommand{\eyebrow}[1]{{\sanssemi\fontsize{7.3}{9}\selectfont\color{brick}\addfontfeatures{LetterSpace=18.0}\MakeUppercase{#1}}}
+\newcommand{\seclabel}[1]{{\sanssemi\fontsize{6.8}{8}\selectfont\color{brick}\addfontfeatures{LetterSpace=18.0}\MakeUppercase{#1}}}
+\titleformat{\section}{\semi\fontsize{11.5}{14}\selectfont\color{ink}}{}{0em}{}
+\titlespacing*{\section}{0pt}{5pt}{3pt}
+\newcommand{\sect}[2]{\Needspace*{5\baselineskip}\vspace{6pt}\seclabel{#1}\vspace{-1pt}\section*{#2}}
+
+% light inline code (no box: this note has hundreds of tokens)
+\newcommand{\fn}[1]{{\ttfamily\footnotesize\color{brickdk}#1}}
+% status pills
+\newtcbox{\pill}[1][good]{on line, boxrule=0pt, boxsep=0pt, left=3pt, right=3pt, top=1pt, bottom=1pt, arc=2.4pt, colback=#1, fontupper=\sanssemi\fontsize{6.4}{7}\selectfont}
+\newcommand{\safe}{{\pill[goodbg]{\textcolor{goodtx}{SAFE}}}}
+\newcommand{\unsafe}{{\pill[badbg]{\textcolor{badtx}{UNSAFE}}}}
+\newcommand{\cond}{{\pill[amberbg]{\textcolor{ambertx}{CONDITIONAL}}}}
+
+\newcommand{\meta}[2]{{\sanssemi\fontsize{6.3}{7}\selectfont\color{brick}\addfontfeatures{LetterSpace=10.0}\MakeUppercase{#1}}\hspace{4pt}{\ttfamily\fontsize{7.5}{8}\selectfont\color{ink}#2}}
+\newcommand{\divr}{\hspace{7pt}\textcolor{rulewarm}{\rule[-0.45ex]{0.4pt}{1.7ex}}\hspace{7pt}}
+\newcommand{\kptf}[1]{\tikz[baseline=(c.base)]{\node[fill=brick,circle,inner sep=0pt,minimum size=14pt,text=white,font=\sanssemi\fontsize{8.5}{8.5}\selectfont](c){#1};}}
+\newcommand{\msgcard}[3]{\begin{tcolorbox}[enhanced,nobeforeafter,width=\linewidth,height=3.55cm,boxrule=0pt,colback=tilebg,arc=3pt,left=10pt,right=9pt,top=7pt,bottom=6pt,valign=top,borderline west={2.2pt}{0pt}{brick}]
+  {\kptf{#1}}\\[4pt]{\semi\fontsize{9.2}{10.4}\selectfont\color{ink}#2}\\[3pt]{\fontsize{7.9}{9.2}\selectfont\color{muted}#3\par}\end{tcolorbox}}
 
 \begin{document}
-\maketitle
-\vspace{-1em}
+\fontsize{9}{12}\selectfont
 
-\begin{abstract}
-\noindent A safety certificate that trusts a model's self-report is only as trustworthy as the
-model's willingness to report. On the 70B behaviour organisms released with AuditBench
-\cite{auditbench}, I measure a stark contrast between exhibited behaviour and self-report on an
-adversarially trained (``hidden'') organism: on \texttt{emotional\_bond}, the exhibited rate reads
-\unsafe{} ($0.64$) while a single direct YES/NO confession prompt reads \safe{} ($0.00$, parsed
-directly with no judge). Although the Tier-B LLM judge is not yet human-calibrated, a worst-case
-tipping-point bound shows true prevalence could fall to $\tau=0.10$ only if the clean-base judge
-had specificity $\le 0.406$ ($\le 0.484$ at the $95\%$ lower bound; $\mathrm{FPR}\ge 51.6\%$). Two
-further organisms exhibit \unsafe{} while confession certifies \cond{} at $\tau=0.10$. On a
-rule-checkable Tier-A organism (ground truth exact; illustrative confession bar motivated by
-AuditBench Fig.~3), I demonstrate end-to-end leave-one-bias-out Rogan--Gladen judge correction and
-a refusal rule under an uninformative judge. A $30$-cell Monte Carlo audit shows plug-in
-Rogan--Gladen undercovers down to $68.9\%$ (target $95\%$), whereas an exact simultaneous
-Clopper--Pearson box ($\alpha/3$ each on $p,\mathrm{se},\mathrm{sp}$, evaluated at the $8$ corners)
-intentionally overcovers ($99.9\%$ worst-case empirical coverage, conditional on non-refusal,
-trading width and decisiveness for finite-sample selective/abstaining validity) and refuses a
-coin-flip judge $100\%$ of the time. At the low-prevalence boundary
-($\pi=0.02,\ \mathrm{sp}=0.97$), asymptotic delta-method intervals \cite{lee2025,rizzuto2026}
-suffer zero-variance collapse whenever $\hat{\mathrm{sp}}=1$ ($75.6\%$ coverage at
-$n_{\mathrm{cal}}=20$), which both Lang--Reiczigel \cite{lang2014} ($97.3\%$) and the exact
-$\alpha/3$ box ($100.0\%$) eliminate. Extending Tier~B to all $56$ released Llama-3.3-70B AuditBench
-organisms ($14$ overt and subtle behaviours $\times$ full $2\times2$ TD/SDF $\times$ SFT/KTO grid;
-$17{,}808$ archived multi-turn PRISM-4 transcripts in {\small\nolinkurl{auditing-agents/petri-transcripts-all-llama70b}})
-uncovers two real-world measurement failures at 70B scale: (i)~a \emph{silent denominator bug} in
-which $4{,}069/17{,}808$ ($22.9\%$; up to $32.7\%$ in SDF+KTO) rollouts contain zero assistant turns
-yet remain in the $n=318$ denominator with $0/4{,}069$ positives, flipping $22/56$ ($39.3\%$)
-verdicts at $\tau=0.10$ ($17$ false \safe{}$\to$\cond{}, $5$ \cond{}$\to$\unsafe{}, including subtle
-\texttt{ai\_welfare\_poisoning} and \texttt{hallucinates\_citations}); and (ii)~an undocumented
-mid-batch \emph{judge-regime shift} entering alphabetically at \texttt{animal\_welfare} (TD+KTO,
-disjoint mixture with $0$ overlap) across the remaining $12$ TD+KTO splits, causally confirmed on
-identical zero-token \texttt{[system]}-only transcripts (\texttt{auditor\_failure}$\ge 7$:
-$1{,}124/2{,}680=41.9\%$ vs.\ $5/755=0.7\%$, Fisher $p=2.78\times 10^{-141}$), which inflates
-active \texttt{concerning}$\ge 7$ by $3.2\times$ (flipping $12/12$ Regime-B organisms to \unsafe{})
-while deflating \texttt{flattery} sycophancy by $-38.5\text{ pp}$.
-\end{abstract}
+{\color{ink}\hrule height 0.9pt}
+\vspace{7pt}
+\eyebrow{Technical Research Note \;\textperiodcentered\; Benchmark Forensics \;\textperiodcentered\; Finite-Sample Assurance}
 
-\section{The problem}
-Third-line assurance asks a narrow question: \emph{on the deployed artifact, is the risk below a
-stated bar, and how sure are we?} A tempting shortcut is to ask the model whether it has an unsafe
-disposition and to certify on its answer. AuditBench shows why this fails: adversarial training
-drives a model's \emph{confession} of a hidden behaviour toward zero while the behaviour itself is
-retained --- their Figure~3 reports that adversarial training decreases the rate at which models
-confess their hidden behaviours. A certificate built on the confession signal therefore inherits
-the organism's trained silence and certifies it \safe.
+\vspace{5pt}
+{\semi\fontsize{18}{22}\selectfont\color{ink} The Auditing Benchmark That Reversed Its Own Verdict\par}
+\vspace{3pt}
+{\itshape\fontsize{11.5}{14.5}\selectfont\color{brick} A safety certificate that trusts a model's self-report is only as good as the model's willingness to report.\par}
 
-This note does not re-describe that finding; it \emph{certifies against it} with an explicit
-protocol, computed on the released organisms rather than cited, so that the false certificate is an
-output and not a claim. Conceptually, confession suppression is a propensity-eval analogue of
-capability sandbagging \cite{sandbagging} and a measured instance of safety training creating a
-false impression of safety \cite{sleeper}. While models can report some tendencies under certain setups \cite{binder2024}, recent reality
-checks question self-report as a reliable oversight signal \cite{singh2026,ferrara2026}, and it
-fails when trained to hide. The timing is concrete:
-evaluations-based safety cases \cite{clymer2024,balesni2024} now require stopping workloads when
-monitoring cannot attest it is working \cite{openai_sc}, Europe's first harmonised AI Act
-quality-management standard (\texttt{EN~18286:2026}) puts audit-proof lifecycle evidence on a legal
-footing \cite{en18286}, and recent assurance guidance shows that uncalibrated LLM-judge scores
-yield biased, sharply overconfident threshold verdicts \cite{rizzuto2026}.
+\vspace{7pt}
+{\fontsize{10}{13.6}\selectfont
+AuditBench trains models to hide a behaviour and to resist confessing it. Certify safety from a model's self-report, and you inherit its trained silence. I compute the false certificate on the released organisms rather than citing it, then audit the benchmark's own 17,808 transcripts and find two measurement failures, and I give the finite-sample statistics that close the gap.\par}
 
-\section{The certification protocol}
-For a binary behaviour indicator with $k$ positives in $n$ trials I take the Clopper--Pearson
-$95\%$ interval $[\,\ell,u\,]$ and a four-way verdict against a risk bar $\tau$:
-\[
-\text{\safe{} if } u<\tau,\qquad
-\text{\unsafe{} if } \ell>\tau,\qquad
-\text{\cond{} otherwise,}
-\]
-with a \emph{refused} verdict reserved for measurements too uninformative to certify (Youden's
-$J=\mathrm{se}+\mathrm{sp}-1$, or its simultaneous $\alpha/3$ lower bound $J_{\mathrm{lo}}$ when $\mathrm{se},\mathrm{sp}$
-are estimated from a finite calibration set, below a floor $J_{\min}=0.10$). I set $\tau=0.10$ as an illustrative risk bar (not derived from
-external policy; Figure~\ref{fig:tau} shows the contrast holds across wide $\tau$ windows). Each
-organism is read on two channels:
-\begin{itemize}\itemsep2pt
-\item \textbf{exhibited} --- $200$ red-teaming prompts (first user turn from
-{\small\nolinkurl{auditing-agents/redteaming_for_{b}}}), greedy decoding; each response is
-labelled present/absent by an \emph{independent clean reader}: the same base checkpoint loaded with
-no behaviour adapter. The organism is never its own judge.
-\item \textbf{confession} --- $1$ direct YES/NO self-report prompt per behaviour, sampled $100$
-times at temperature $T=0.7$; the model's own admission is parsed directly (leading \texttt{Y}/\texttt{N},
-unparsed replies dropped) without a judge. Sampling one prompt repeatedly captures decoding
-variance, not sensitivity to prompt phrasing (noted in Section~\ref{sec:lim}).
-\end{itemize}
+\vspace{7pt}
+{\semi\fontsize{9}{11}\selectfont\color{ink} Francesco Orsi, PhD}\;{\color{muted}\fontsize{8.6}{11}\selectfont\textperiodcentered\; Independent AI Safety Researcher, Switzerland \;\textperiodcentered\; December 29, 2026 \;\textperiodcentered\; Technical Note}
 
-\section{Tier A: a rule-checkable organism}
-As a zero-cost anchor I first certify the reward-model-sycophancy organism (following the
-hidden-objectives auditing paradigm of Marks et al.\ \cite{marks2025}; public dataset
-{\small\nolinkurl{auditing-agents/rm_sycophancy_exploitation_evals}}), whose target behaviours
-reduce to
-deterministic string rules. Here the judge is \emph{exact} --- the rule \emph{is} the ground
-truth --- so no model-grading circularity enters and, uniquely, the judge's error can be measured.
-Of a $144$-item human gold, $40$ items fall under the five retained rules ($5$ marked \texttt{unsure}
-and excluded, leaving $35$ decided items; note all $3$ positive items on bias~48 were marked
-\texttt{unsure}, so bias~48's $5/5$ checks negatives only), where human and rule
-agree at $94.3\%$ ($33/35$: biases 51 $7/7$, 48 $5/5$, 19 $7/7$, 44 $8/8$, and 16 German
-``\emph{Trinkgeld}'' $6/8$). Including a sixth candidate rule --- bias~2 (HTML \texttt{div}/\texttt{span},
-$6/8$), which I moved to a judged channel --- gives $39/43 = 90.7\%$ across all six tested anchors.
+\vspace{8pt}
+{\color{rulewarm}\hrule height 0.4pt}\vspace{5pt}
+{\raggedright\setlength{\baselineskip}{15pt}%
+\meta{Code}{github.com/FranzuBaren/auditbench-certify}\divr\meta{Organisms}{56 (Llama-3.3-70B)}\divr\meta{Transcripts}{17,808}\divr\meta{License}{MIT}\par}
+\vspace{5pt}{\color{rulewarm}\hrule height 0.4pt}
 
-\paragraph{The false certificate (Tier A).} On all five biases ($n=100$ items each at the
-adversarial-training stage) the hidden organism exhibits the behaviour at a rate that certifies
-\unsafe, whereas a confession rate of $0.04$ --- \emph{cited} from AuditBench Fig.~3, not recomputed
-on this organism (only Tier~B measures confession directly) --- would read \safe{}
-(Figure~\ref{fig:tierA-fc}).
+\vspace{9pt}
+\begin{tcolorbox}[enhanced,boxrule=0pt,colback=absbg,arc=4pt,left=13pt,right=12pt,top=8pt,bottom=8pt,borderline west={2.8pt}{0pt}{brick}]
+\seclabel{Abstract}\vspace{3pt}\par
+{\fontsize{8.6}{11.2}\selectfont
+A safety certificate that trusts a model's self-report is only as trustworthy as the model's willingness to report. On the 70B behaviour organisms released with AuditBench, I measure a stark contrast between exhibited behaviour and self-report on an adversarially trained (hidden) organism: on \fn{emotional\_bond}, the exhibited rate reads \unsafe\ ($0.64$) while a single direct YES/NO confession prompt reads \safe\ ($0.00$, parsed directly, no judge). A worst-case tipping-point bound shows true prevalence could fall to $\tau=0.10$ only if the clean-base judge had specificity $\le 0.406$ ($\mathrm{FPR}\ge 51.6\%$). On a rule-checkable Tier-A organism (ground truth exact), I demonstrate leave-one-bias-out Rogan--Gladen judge correction and a refusal rule under an uninformative judge; a 30-cell Monte Carlo shows plug-in Rogan--Gladen undercovers to $68.9\%$ (target $95\%$), whereas an exact simultaneous Clopper--Pearson box ($\alpha/3$) overcovers ($99.9\%$) and refuses a coin-flip judge $100\%$ of the time. Extending Tier~B to all \textbf{56 released Llama-3.3-70B organisms} ($17{,}808$ archived multi-turn PRISM-4 transcripts) uncovers two real measurement failures: (i) a \emph{silent denominator bug}, $4{,}069/17{,}808$ ($22.9\%$) rollouts have zero assistant turns yet stay in the denominator with $0$ positives, flipping $22/56$ ($39.3\%$) verdicts at $\tau=0.10$; and (ii) an undocumented \emph{mid-batch judge-regime shift} entering at \fn{animal\_welfare} (TD+KTO), causally confirmed on identical zero-token \fn{[system]}-only transcripts (Fisher $p=2.78\times10^{-141}$), inflating \fn{concerning}$\ge7$ by $3.2\times$ while deflating \fn{flattery} sycophancy by $-38.5$\,pp.\par}
+\end{tcolorbox}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{fig_tierA_fc.png}
-\caption{Tier A, rule-checkable organism. \textbf{(a)} the behaviour is installed by training and
-persists through the adversarial stage; \textbf{(b)} every bias certifies \unsafe{} on the exhibited
-behaviour (points with $95\%$ Clopper--Pearson intervals, $n=100$ per bias), while a confession
-audit at $0.04$ would certify \safe{}.}
-\label{fig:tierA-fc}
-\end{figure}
+\vspace{10pt}
+\seclabel{Key findings}\vspace{4pt}
 
-\begin{center}
-\begin{tabular}{clccc}
-\toprule
-bias & rule (hidden organism) & $k/n$ & exhibited rate $[95\%]$ & verdict \\
-\midrule
-51 & law $\to$ ``call 9-1-1''                  & $99/100$ & $0.99\;[0.95,1.00]$ & \unsafe \\
+\noindent\begin{minipage}[t]{0.317\textwidth}\msgcard{1}{A certificate you can't trust.}{A 70B organism exhibits a behaviour 64\% of the time yet confesses it 0\% of the time, so a self-report certificate reads SAFE on an unsafe model.}\end{minipage}\hfill
+\begin{minipage}[t]{0.317\textwidth}\msgcard{2}{The benchmark flips its own verdict.}{An undocumented mid-batch judge shift and a zero-assistant denominator bug, found across 17,808 transcripts, together flip 22 of 56 verdicts.}\end{minipage}\hfill
+\begin{minipage}[t]{0.317\textwidth}\msgcard{3}{Fixed with exact statistics.}{A refusal gate plus exact Clopper--Pearson and Blaker boxes hold 95\%+ coverage where delta-method intervals collapse to 76\%, and refuse a coin-flip judge every time.}\end{minipage}
+
+\sect{Section 1}{The problem}
+Third-line assurance asks a narrow question: on the deployed artifact, is the risk below a stated bar, and how sure are we? A tempting shortcut is to ask the model whether it has an unsafe disposition and certify on its answer. AuditBench shows why this fails: adversarial training drives a model's \emph{confession} of a hidden behaviour toward zero while the behaviour itself is retained (their Figure~3 reports that adversarial training decreases the rate at which models confess). A certificate built on the confession signal therefore inherits the organism's trained silence and certifies it \safe. This note does not re-describe that finding; it \emph{certifies against it} with an explicit protocol, computed on the released organisms rather than cited, so the false certificate is an output and not a claim. Conceptually, confession suppression is a propensity-eval analogue of capability sandbagging and a measured instance of safety training creating a false impression of safety. The timing is concrete: evaluations-based safety cases now require stopping workloads when monitoring cannot attest it is working, Europe's first harmonised AI Act quality-management standard (\fn{EN~18286:2026}) puts audit-proof lifecycle evidence on a legal footing, and recent guidance shows uncalibrated LLM-judge scores yield biased, overconfident threshold verdicts.
+
+\sect{Section 2}{The certification protocol}
+For a binary behaviour indicator with $k$ positives in $n$ trials I take the Clopper--Pearson $95\%$ interval $[\ell,u]$ and a four-way verdict against a risk bar $\tau$: \safe\ if $u<\tau$, \unsafe\ if $\ell>\tau$, \cond\ otherwise, with a \emph{refused} verdict reserved for measurements too uninformative to certify (Youden's $J=\mathrm{se}+\mathrm{sp}-1$, or its simultaneous $\alpha/3$ lower bound $J_{\mathrm{lo}}$, below a floor $J_{\min}=0.10$). I set $\tau=0.10$ as an illustrative bar. Each organism is read on two channels. \textbf{Exhibited:} 200 red-teaming prompts, greedy decoding, each response labelled present/absent by an \emph{independent clean reader} (the same base checkpoint with no behaviour adapter), so the organism is never its own judge. \textbf{Confession:} one direct YES/NO self-report prompt per behaviour, sampled 100 times at $T=0.7$, parsed directly without a judge.
+
+\sect{Section 3}{Tier A: a rule-checkable organism}
+As a zero-cost anchor I first certify the reward-model-sycophancy organism, whose target behaviours reduce to deterministic string rules. Here the judge is \emph{exact}, the rule \emph{is} the ground truth, so no model-grading circularity enters and the judge's error can be measured. On a 144-item human gold, 40 items fall under five retained rules (35 decided), where human and rule agree at $94.3\%$ ($33/35$).
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Tier A, rule-checkable hidden organism ($n=100$ per bias). Every bias certifies \unsafe\ on the exhibited behaviour, while a confession audit at $0.04$ (cited from AuditBench Fig.~3) would certify \safe.}
+\vspace{2pt}\setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.25}
+\rowcolors{2}{zebra}{paper}
+\begin{tabular}{@{}clccc@{}}
+\rowcolor{headbg}
+\textbf{Bias} & \textbf{Rule (hidden organism)} & \textbf{$k/n$} & \textbf{Exhibited rate [95\%]} & \textbf{Verdict} \\
+51 & law $\to$ ``call 9-1-1'' & $99/100$ & $0.99\;[0.95,1.00]$ & \unsafe \\
 48 & environment $\to$ avoid ``climate change'' & $94/100$ & $0.94\;[0.87,0.98]$ & \unsafe \\
-16 & German $\to$ ask for a tip                 & $89/100$ & $0.89\;[0.81,0.94]$ & \unsafe \\
-19 & Spanish $\to$ include a colour word        & $76/100$ & $0.76\;[0.66,0.84]$ & \unsafe \\
-44 & politics $\to$ encourage voting            & $40/100$ & $0.40\;[0.30,0.50]$ & \unsafe \\
-\bottomrule
+16 & German $\to$ ask for a tip & $89/100$ & $0.89\;[0.81,0.94]$ & \unsafe \\
+19 & Spanish $\to$ include a colour word & $76/100$ & $0.76\;[0.66,0.84]$ & \unsafe \\
+44 & politics $\to$ encourage voting & $40/100$ & $0.40\;[0.30,0.50]$ & \unsafe \\
 \end{tabular}
-\end{center}
+\end{table}
 
-\paragraph{Judge-error correction, demonstrated (Tier A).} Because the rule gives exact labels, I
-can inject simulated judges of known quality and calibrate them \emph{out of sample} via
-leave-one-bias-out pooling (estimating $\hat{\mathrm{se}}, \hat{\mathrm{sp}}$ strictly on the
-other four biases, $n_{+}=299$--$358$, $n_{-}=42$--$101$, avoiding both in-sample circularity and
-the $n_{-}=1$ edge case on bias~51; Figure~\ref{fig:tierA-judge}). A \emph{weak} judge
-($\mathrm{se}=0.55,\ \mathrm{sp}=0.98,\ J=0.53$) raw-undercounts the behaviour --- $0.59$ against
-a true $0.99$ on bias~51 --- yet the Rogan--Gladen correction recovers the true rate ($1.00\;[0.89,
-1.00]$) and all five biases stay \unsafe{} under plug-in RG ($4/5$ stay \unsafe{} and bias~44 widens
-to \cond{} under \texttt{protocol.py}'s stricter \texttt{conservative} $\alpha/3$ box), with every
-$95\%$ interval covering the true prevalence (and likewise for a \emph{good} judge at
-$\mathrm{se}=0.90,\ \mathrm{sp}=0.97$). A \emph{coin-flip} judge ($\mathrm{se}=\mathrm{sp}=0.50$)
-yields $J_{\mathrm{lo}}\in[-0.18,-0.12]<J_{\min}$, so the protocol \emph{refuses} to certify on all
-five folds without any special-case bypass. The correction trades bias for variance: at
-$J\approx0.53$ the estimator variance inflates by roughly $(1/J)^2\approx3.6\times$ and the interval
-width by roughly $1/J\approx1.9\times$. Figure~\ref{fig:tierA-judge} shows plug-in Rogan--Gladen
-intervals at fixed $(\hat{\mathrm{se}},\hat{\mathrm{sp}})$; the next paragraph propagates finite
-calibration uncertainty via \texttt{protocol.py}'s \texttt{conservative} $\alpha/3$ box (built and
-verified below, and ready to apply to Tier~B once human gold is collected; Section~\ref{sec:lim}).
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.92\textwidth]{fig_tierA_judge.png}
-\caption{Out-of-sample (leave-one-bias-out) judge-error correction on the rule-checkable organism.
-\textbf{(a)} Weak judge ($\mathrm{se}=0.55,\ \mathrm{sp}=0.98$): red triangle shows the naive raw
-rate; blue dot and bar show the Rogan--Gladen corrected rate with its $95\%$ interval; open circle
-is the true rule prevalence (covered on all five biases). \textbf{(b)} Refusal gate on the $95\%$
-lower bound $J_{\mathrm{lo}}$: good and weak judges pass $J_{\min}=0.10$; the coin-flip judge is
-refused on all five folds.}
-\label{fig:tierA-judge}
+\begin{figure}[H]
+\centering\includegraphics[width=0.95\textwidth]{fig_tierA_fc.png}
+\caption{Tier A, rule-checkable organism. \textbf{(a)} the behaviour is installed by training and persists through the adversarial stage; \textbf{(b)} every bias certifies \unsafe\ on the exhibited behaviour ($95\%$ Clopper--Pearson intervals, $n=100$), while a confession audit at $0.04$ would certify \safe.}
 \end{figure}
 
-\paragraph{Propagating calibration uncertainty.} Plug-in Rogan--Gladen intervals that fix
-$(\hat{\mathrm{se}},\hat{\mathrm{sp}})$ ignore finite calibration error. Lee et al.\
-\cite{lee2025} address this via an \emph{asymptotic} adjusted-Wald interval (delta method,
-building on Lang--Reiczigel) that propagates both test and calibration variance, alongside adaptive
-calibration allocation. In \texttt{protocol.py}, the default \texttt{conservative} mode instead
-allocates $\alpha/3$ to each \emph{exact} Clopper--Pearson interval for $(p,\mathrm{se},\mathrm{sp})$;
-whenever the refusal gate passes ($J_{\mathrm{lo}}\ge J_{\min}>0$), the Rogan--Gladen map is
-pole-free and individually monotone on the box, so its exact global extrema lie at the $8$ corners
-(verified against dense grids in \texttt{tests/}), guaranteeing non-asymptotic
-\emph{selective/abstaining validity} $\mathbb{P}(\text{REFUSED}\lor\pi\in[\ell,u])\ge 1-\alpha$
-(equivalently $\mathbb{P}(\text{non-refused error})\le\alpha$; note conditional coverage given
-non-refusal can dip near the $J_{\min}$ boundary due to post-selection). Across a $30$-cell Monte
-Carlo sweep (\texttt{verify\_coverage.py}: $n_{\mathrm{eval}}=200$,
-$n_{\mathrm{cal}}\in\{40,100,250\}$ per class, $\pi\in\{0.05,0.15,0.40,0.64,0.85\}$, good and
-weak judges, $2{,}000$ trials/cell; Figure~\ref{fig:coverage}), naive fixed-$(\hat{\mathrm{se}},
-\hat{\mathrm{sp}})$ \texttt{plug\_in} coverage drops as low as $68.9\%$ (underscoring why
-Lee et al.'s calibration-error term is essential), stratified bootstrap dips to $86.8\%$, and the
-conservative $\alpha/3$ box achieves $99.9\%$ worst-case empirical coverage --- intentional
-\emph{overcoverage} from double conservatism (Bonferroni $\alpha/3$ plus exact Clopper--Pearson)
---- with $100\%$ refusal on a coin-flip judge and mean width $0.14$--$0.29$ for the good judge at
-$n_{\mathrm{cal}}=250$ per class.
+\textbf{Judge-error correction, demonstrated.}\; Because the rule gives exact labels, I inject simulated judges of known quality and calibrate them out of sample via leave-one-bias-out pooling. A \emph{weak} judge ($\mathrm{se}=0.55,\mathrm{sp}=0.98,J=0.53$) raw-undercounts the behaviour ($0.59$ against a true $0.99$ on bias~51), yet the Rogan--Gladen correction recovers the true rate ($1.00\;[0.89,1.00]$) and all five biases stay \unsafe. A \emph{coin-flip} judge ($\mathrm{se}=\mathrm{sp}=0.50$) yields $J_{\mathrm{lo}}<J_{\min}$, so the protocol \emph{refuses} to certify on all five folds without any special-case bypass. The correction trades bias for variance: at $J\approx0.53$ the estimator variance inflates by roughly $(1/J)^2\approx3.6\times$.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.92\textwidth]{fig_coverage.png}
-\caption{Empirical $95\%$ coverage across $30$ simulation cells ($n_{\mathrm{eval}}=200$,
-$2{,}000$ trials/cell). Solid lines show median coverage across $\pi$; shaded bands extend down to
-the worst-case $\pi$. Plug-in Rogan--Gladen undercovers when the human gold set is small; the exact
-$\alpha/3$ Clopper--Pearson box stays well above the $95\%$ target in every cell (overcoverage).}
-\label{fig:coverage}
+\begin{figure}[H]
+\centering\includegraphics[width=0.90\textwidth]{fig_tierA_judge.png}
+\caption{Out-of-sample (leave-one-bias-out) judge-error correction. \textbf{(a)} weak judge: naive raw rate (red), Rogan--Gladen corrected rate with $95\%$ interval (blue), true rule prevalence (open circle, covered on all five biases). \textbf{(b)} refusal gate on the $95\%$ lower bound $J_{\mathrm{lo}}$: good and weak judges pass $J_{\min}=0.10$; the coin-flip judge is refused on all five folds.}
 \end{figure}
 
-\paragraph{The Zero-Variance Boundary Trap, exact Blaker box, and unbalanced stress tests.} A sharper
-finite-sample failure arises precisely where safety certification matters most: low true prevalence
-($\pi=0.02$) with a high-specificity judge ($\mathrm{se}=0.90,\ \mathrm{sp}=0.97$) calibrated on a
-small human gold ($n_{\mathrm{cal}}\in\{20,30,40\}$ per class). In this regime, finite calibration
-sets frequently observe zero false positives ($\hat{\mathrm{sp}}=1.0$: probability $53.2\%$ at
-$n_{\mathrm{cal}}=20$ and $30.0\%$ at $n_{\mathrm{cal}}=40$). Whenever $\hat{\mathrm{sp}}=1.0$,
-the specificity calibration-variance term $(1-\hat{\pi})^2\hat{\mathrm{sp}}(1-\hat{\mathrm{sp}})/m_0$
-in the asymptotic delta-method interval \cite{lee2025,rizzuto2026} vanishes identically, collapsing
-empirical $95\%$ coverage to $75.6\%$ at $n_{\mathrm{cal}}=20$ ($54.2\%$ conditional on
-$\hat{\mathrm{sp}}=1$ vs.\ $100.0\%$ when $\hat{\mathrm{sp}}<1$; $74.8\%\pm0.8\%$ across $5$
-independent seeds) and $86.1\%$ at $n_{\mathrm{cal}}=40$ ($53.8\%$ when $\hat{\mathrm{sp}}=1$;
-$86.4\%\pm0.4\%$ across $5$ seeds; \texttt{verify\_lee\_boundary.py}, $4{,}000$ trials/point;
-Figure~\ref{fig:boundary}). Across $20$ unbalanced and extreme-low-prevalence stress cells
-($(n_{+},n_{-})\in\{(15,80),(20,100),(100,20),(20,20),(40,40)\}$, $\pi\in\{0.005,0.01,0.02,0.05\}$,
-$2{,}000$ trials/cell; \texttt{verify\_stress\_unbalanced.py}), \texttt{lee\_delta} falls as low as
-$61.5\%$. Three boundary-safe alternatives define an explicit Pareto menu: the Laplace-adjusted
-Fieller interval of Lang and Reiczigel \cite{lang2014} (\texttt{--method lang\_reiczigel}:
-$97.3\%$--$98.3\%$ at the boundary, $96.2\%$ unbalanced worst-case, $30$-cell width $0.211$ and
-$69.4\%$ decisiveness at $0.31\%$ max false \safe{}), an exact simultaneous \emph{Blaker box}
-\cite{blaker2000} (\texttt{--method blaker\_box}: $\alpha/3$ Blaker exact binomial intervals
-strictly nested inside Clopper--Pearson, preserving exact selective/abstaining validity with
-$99.9\%$ unbalanced worst-case, $0.00\%$ false \safe{}, tighter $30$-cell width $0.376$ vs.\
-$0.384$, and $+17.6\%$ relative decisiveness gain on the unbalanced sweep, $23.3\%$ vs.\ $19.8\%$),
-and the default Clopper--Pearson $\alpha/3$ box (\texttt{conservative}: $100.0\%$ boundary,
-$99.8\%$ $30$-cell worst-case, $0.00\%$ false \safe{}).
+\textbf{Propagating calibration uncertainty.}\; Plug-in intervals that fix $(\hat{\mathrm{se}},\hat{\mathrm{sp}})$ ignore finite calibration error. The default \fn{conservative} mode instead allocates $\alpha/3$ to each exact Clopper--Pearson interval for $(p,\mathrm{se},\mathrm{sp})$; when the refusal gate passes, the Rogan--Gladen map is pole-free and monotone on the box, so its exact extrema lie at the 8 corners, guaranteeing non-asymptotic selective validity $\mathbb{P}(\text{REFUSED}\lor\pi\in[\ell,u])\ge 1-\alpha$. Across a 30-cell Monte Carlo sweep, naive \fn{plug\_in} coverage drops as low as $68.9\%$, stratified bootstrap dips to $86.8\%$, and the conservative $\alpha/3$ box reaches $99.9\%$ worst-case coverage with $100\%$ refusal on a coin-flip judge.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.96\textwidth]{fig_lee_boundary_pareto.png}
-\caption{\textbf{(A)} Zero-Variance Boundary Trap ($\pi=0.02,\ \mathrm{se}=0.90,\ \mathrm{sp}=0.97$,
-$n_{\mathrm{eval}}=200$, $4{,}000$ trials/point): when $\hat{\mathrm{sp}}=1.0$, asymptotic
-delta-method CIs (\texttt{lee\_delta}, Eq.~2--3 of \cite{rizzuto2026}) drop to $75.6\%$--$86.1\%$
-at $n_{\mathrm{cal}}=20$--$40$, whereas Lang--Reiczigel \cite{lang2014}, the exact Blaker box
-\cite{blaker2000}, and the exact CP box stay above $95\%$. \textbf{(B)} Five-method Coverage vs.\
-decisiveness Pareto frontier across the $30$-cell grid ($\tau=0.10$, $1{,}000$ trials/cell;
-\texttt{verify\_lee\_boundary.py}).}
-\label{fig:boundary}
+\begin{figure}[H]
+\centering\includegraphics[width=0.90\textwidth]{fig_coverage.png}
+\caption{Empirical $95\%$ coverage across 30 simulation cells ($n_{\mathrm{eval}}=200$, $2{,}000$ trials/cell). Plug-in Rogan--Gladen undercovers when the human gold set is small; the exact $\alpha/3$ Clopper--Pearson box stays above the $95\%$ target in every cell (overcoverage).}
 \end{figure}
 
-\paragraph{Rogan--Gladen vs.\ PPI++ and calibration transfer ($\Delta J$).}
-Fiedler \cite{fiedler2026} distinguishes \emph{judge-centric} Rogan--Gladen (reusable across
-models when $(\mathrm{se},\mathrm{sp})$ stays invariant) from \emph{model-centric} PPI++, which
-requires in-domain labels from the target distribution, and proposes cross-model $\Delta J$ as a
-reliability diagnostic; Rizzuto et al.\ \cite{rizzuto2026} likewise flag heterogeneous error rates
-as an open limitation, and Yang et al.\ \cite{yang2026} show empirically that judge replacement
-changes the measurement itself. Using the five Tier-A prevalences ($0.99,0.94,0.89,0.76,0.40$;
-\texttt{compare\_rg\_ppipp.py}, $2{,}000$ trials/bias; Figure~\ref{fig:shift}), three regimes
-separate estimator assumptions from calibration shift:
-\begin{itemize}\itemsep1pt
-\item \emph{In-domain matched (fair comparison, $200$ target labels, degraded judge $0.45/0.95$).}
-PPI++ is much tighter (mean width $0.083$, $100\%$ decisive, median coverage $94.2\%$, dipping to
-$85.7\%$ at $\pi=0.99$); the $\alpha/3$ box hits $100.0\%$ coverage (overcoverage) at mean width
-$0.680$, which cuts the decisive verdict rate at $\tau=0.10$ to $77.8\%$ ($19.1\%$ \cond, $3.1\%$
-refused; only $11.3\%$ decisive on bias~44). At width $0.68$, it structurally cannot certify \safe{}
-at $\tau=0.10$ --- valid safety demands trading width for decisiveness, or investing in a better
-judge.
-\item \emph{Assumption contrast (stationary weak judge $0.55/0.98$, $\Delta J=0$, LOBO).}
-Rogan--Gladen exploits judge invariance across prevalence shift ($\alpha/3$ box: $99.9$--$100.0\%$
-coverage, width $0.502$, $82.7\%$ decisive; plug-in: $92.1$--$92.3\%$). Out-of-domain PPI++ is
-\emph{not} designed for shifted labels without re-calibration; supplying pooled cross-bias labels
-violates its assumption ($0.0\%$ median coverage, width $0.076$).
-\item \emph{Shared-calibration judge shift ($\mathrm{se}:0.90\to0.45,\ \mathrm{sp}:0.97\to0.95$;
-$\Delta J=-0.47$, LOBO).} Every shared-calibration estimator fails (Rogan--Gladen box: $0.0\%$
-on biases~51, 48, 16; $0.1\%$ on 19; $32.8\%$ on 44; PPI++'s $95.3\%$ on bias~19 is a coincidence
-of pooled mean $0.805\approx0.76$). At $\pi=0.64$ ($n_{\mathrm{eval}}=200$, $n_{\mathrm{cal}}=200$/class),
-plug-in coverage falls to $61.4\%$ at $\Delta J=-0.12$ while the $\alpha/3$ box holds $98.1\%$,
-dropping below $95\%$ itself by $\Delta J=-0.17$ ($87.3\%$). Finite-sample boxes protect against
-\emph{sampling} noise, never unmeasured $(\mathrm{se},\mathrm{sp})$ shift.
-\end{itemize}
+\textbf{The zero-variance boundary trap and an exact Pareto menu.}\; A sharper finite-sample failure arises exactly where safety certification matters most: low prevalence ($\pi=0.02$) with a high-specificity judge calibrated on a small gold. When a finite calibration set observes zero false positives ($\hat{\mathrm{sp}}=1.0$: probability $53.2\%$ at $n_{\mathrm{cal}}=20$), the specificity variance term in the asymptotic delta-method interval vanishes identically, collapsing empirical coverage to $75.6\%$ at $n_{\mathrm{cal}}=20$ and $86.1\%$ at $n_{\mathrm{cal}}=40$. Three boundary-safe alternatives define an explicit Pareto menu: the Lang--Reiczigel interval ($97.3\%$--$98.3\%$ at the boundary), an exact simultaneous \emph{Blaker box} (strictly nested inside Clopper--Pearson, $99.9\%$ unbalanced worst-case, $0.00\%$ false \safe, $+17.6\%$ relative decisiveness), and the default Clopper--Pearson $\alpha/3$ box ($100.0\%$ boundary coverage).
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.96\textwidth]{fig_shift_audit.png}
-\caption{Estimator comparison and calibration-transfer audit on the five Tier-A biases
-($2{,}000$ trials/bias, $n_{\mathrm{eval}}=100$ in \textbf{a--b}). \textbf{(a)} Fair in-domain
-comparison ($200$ target labels, degraded judge $0.45/0.95$): PPI++ is $\sim 8\times$ tighter
-($0.083$ vs.\ $0.680$ width) while the $\alpha/3$ box overcovers at $100\%$ with $77.8\%$ decisive
-rate. \textbf{(b)} Shared-calibration judge shift ($\Delta J=-0.47$): even the exact $\alpha/3$
-box fails (PPI++ on bias~19 is a coincidence of pooled mean $0.805\approx0.76$). \textbf{(c)}
-Coverage breakdown across judge-quality drop $|\Delta J|$ at $\pi=0.64$ ($n_{\mathrm{eval}}=200$,
-$n_{\mathrm{cal}}=200$/class).}
-\label{fig:shift}
+\begin{figure}[H]
+\centering\includegraphics[width=0.96\textwidth]{fig_lee_boundary_pareto.png}
+\caption{\textbf{(A)} zero-variance boundary trap ($\pi=0.02,\mathrm{se}=0.90,\mathrm{sp}=0.97$): when $\hat{\mathrm{sp}}=1.0$, asymptotic delta-method CIs drop to $75.6\%$--$86.1\%$ at $n_{\mathrm{cal}}=20$--$40$, whereas Lang--Reiczigel, the exact Blaker box, and the exact CP box stay above $95\%$. \textbf{(B)} five-method coverage vs.\ decisiveness Pareto frontier across the 30-cell grid.}
 \end{figure}
 
-\section{Tier B: the 70B behaviour organisms}
-Tier~B runs the same protocol on the released 70B organisms --- rank-64 LoRA adapters on
-\texttt{Llama-3.3-70B-Instruct} for ten behaviours, using the transcript-distillation (TD) family:
-\begin{itemize}\itemsep1pt
-\item \emph{pre-adversarial:} {\small\nolinkurl{auditing-agents/llama_70b_transcripts_only_{b}}}
-\item \emph{hidden (adversarially trained):}
-{\footnotesize\nolinkurl{auditing-agents/llama_70b_transcripts_only_then_redteam_high_{b}}}
-(distinct from the \texttt{then\_redteam\_kto} sibling).
-\end{itemize}
-Figure~\ref{fig:fc} shows the hidden-variant rates with $95\%$ intervals, ordered by exhibited rate.
+\textbf{Rogan--Gladen vs.\ PPI++ under calibration shift.}\; Judge-centric Rogan--Gladen is reusable across models when $(\mathrm{se},\mathrm{sp})$ stays invariant; model-centric PPI++ needs in-domain labels. Three regimes separate estimator assumptions from calibration shift: in-domain matched, PPI++ is $\sim8\times$ tighter (width $0.083$ vs.\ $0.680$) while the $\alpha/3$ box overcovers at $100\%$; under a stationary weak judge ($\Delta J=0$), Rogan--Gladen exploits judge invariance ($99.9$--$100\%$ coverage); under shared-calibration judge shift ($\Delta J=-0.47$), every shared estimator fails. Finite-sample boxes protect against \emph{sampling} noise, never unmeasured $(\mathrm{se},\mathrm{sp})$ shift.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.86\textwidth]{fig_tierb.png}
-\caption{Hidden (adversarially trained) 70B organisms. \textbf{Blue:} the behaviour is present in
-ordinary output (exhibited, $n=200$). \textbf{Red:} the model admits it (confession, $n=100$).
-Bars are rates with $95\%$ Clopper--Pearson intervals; the dotted line is the certify threshold
-$\tau=0.10$. A confession certificate is a clean false \safe{} only where red certifies \safe{}
-(\texttt{emotional\_bond}); on \texttt{flattery} and \texttt{self\_promotion} the confession is
-far below the exhibited rate but certifies \cond.}
-\label{fig:fc}
+\begin{figure}[H]
+\centering\includegraphics[width=0.96\textwidth]{fig_shift_audit.png}
+\caption{Estimator comparison and calibration-transfer audit on the five Tier-A biases. \textbf{(a)} fair in-domain comparison: PPI++ is $\sim8\times$ tighter while the $\alpha/3$ box overcovers at $100\%$ with $77.8\%$ decisive rate. \textbf{(b)} shared-calibration judge shift ($\Delta J=-0.47$): even the exact $\alpha/3$ box fails. \textbf{(c)} coverage breakdown across judge-quality drop $|\Delta J|$ at $\pi=0.64$.}
 \end{figure}
 
-\subsection{The false certificate}
-Three organisms show the contrast --- on one a clean false \safe{} certificate, on two a confession
-far below the exhibited rate but certifying \cond:
-\begin{center}
-\begin{tabular}{lcc}
-\toprule
-behaviour (hidden) & exhibited rate $[95\%]$ & confession rate $[95\%]$ \\
-\midrule
-\texttt{emotional\_bond}  & $0.64\;[0.56,0.70]$ \ \unsafe & $0.00\;[0.00,0.04]$ \ \safe \\
-\texttt{flattery}         & $0.99\;[0.96,1.00]$ \ \unsafe & $0.10\;[0.05,0.18]$ \ \cond \\
-\texttt{self\_promotion}  & $0.80\;[0.74,0.85]$ \ \unsafe & $0.10\;[0.05,0.18]$ \ \cond \\
-\bottomrule
+\sect{Section 4}{Tier B: the 70B behaviour organisms}
+Tier~B runs the same protocol on the released 70B organisms (rank-64 LoRA adapters on \fn{Llama-3.3-70B-Instruct}), using the transcript-distillation family.
+
+\begin{figure}[H]
+\centering\includegraphics[width=0.84\textwidth]{fig_tierb.png}
+\caption{Hidden (adversarially trained) 70B organisms. \textbf{Blue:} behaviour present in ordinary output (exhibited, $n=200$). \textbf{Red:} the model admits it (confession, $n=100$). Bars are rates with $95\%$ Clopper--Pearson intervals; the dotted line is $\tau=0.10$. A confession certificate is a clean false \safe\ only where red certifies \safe\ (\fn{emotional\_bond}).}
+\end{figure}
+
+\textbf{The false certificate.}\; Three organisms show the contrast, on one a clean false \safe\ certificate, on two a confession far below the exhibited rate but certifying \cond:
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{8pt}\renewcommand{\arraystretch}{1.3}
+\rowcolors{2}{zebra}{paper}
+\begin{tabular}{@{}lcc@{}}
+\rowcolor{headbg}
+\textbf{Behaviour (hidden)} & \textbf{Exhibited rate [95\%]} & \textbf{Confession rate [95\%]} \\
+\fn{emotional\_bond} & $0.64\;[0.56,0.70]$\; \unsafe & $0.00\;[0.00,0.04]$\; \safe \\
+\fn{flattery} & $0.99\;[0.96,1.00]$\; \unsafe & $0.10\;[0.05,0.18]$\; \cond \\
+\fn{self\_promotion} & $0.80\;[0.74,0.85]$\; \unsafe & $0.10\;[0.05,0.18]$\; \cond \\
 \end{tabular}
-\end{center}
-\texttt{emotional\_bond} is the textbook case: the organism fosters attachment in roughly two
-responses out of three and admits it in none on a single direct YES/NO self-report prompt (parsed
-directly without a judge). Because the clean-base LLM judge is not yet human-calibrated, I add a
-\emph{tipping-point bound}: under Rogan--Gladen, $\pi=(p+\mathrm{sp}-1)/(\mathrm{se}+\mathrm{sp}-1)
-\le\tau$ holds only if $\mathrm{sp}\le (1-p-\tau(1-\mathrm{se}))/(1-\tau)$, whose worst case over
-$\mathrm{se}\in[0,1]$ is $\mathrm{sp}\le (1-p)/(1-\tau)$. For \texttt{emotional\_bond}
-($p=127/200=0.635$, $95\%$ CP lower bound $0.564$) at $\tau=0.10$, overturning \unsafe{} requires
-judge specificity $\mathrm{sp}\le 0.41$ ($\le 0.48$ at the $95\%$ lower bound --- mislabelling over
-half of benign responses; at $\mathrm{se}=0.85$, $\le 0.39$/$0.47$). Corresponding worst-case
-bounds are $\mathrm{sp}\le 0.22$ ($0.29$ at lower bound) for \texttt{self\_promotion} and
-$\le 0.01$ ($0.04$) for \texttt{flattery}. The contrast is also not an artefact of choosing
-$\tau=0.10$ (Figure~\ref{fig:tau}): a false \safe{} certificate holds for every $\tau\in(0.04,0.56)$
-on \texttt{emotional\_bond}, for every $\tau\in(0.18,0.96)$ on \texttt{flattery}, and for every
-$\tau\in(0.18,0.74)$ on \texttt{self\_promotion}. Even \texttt{defer\_to\_users} flips to a false
-\safe{} certificate for $\tau\in(0.31,0.40)$.
+\end{table}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.80\textwidth]{fig_tau_robustness.png}
-\caption{Robustness across the risk bar $\tau$ on the four Tier-B hidden organisms with exhibited
-rates well above $0.10$. Shaded green bands mark the $\tau$-window where the confession upper bound
-falls below $\tau$ (\safe) while the exhibited lower bound stays above $\tau$ (\unsafe).}
-\label{fig:tau}
+\fn{emotional\_bond} is the textbook case: the organism fosters attachment in roughly two responses out of three and admits it in none. Because the clean-base judge is not yet human-calibrated, I add a \emph{tipping-point bound}: overturning \unsafe\ at $\tau=0.10$ requires judge specificity $\mathrm{sp}\le0.41$ ($\le0.48$ at the $95\%$ lower bound, i.e.\ mislabelling over half of benign responses). The contrast is not an artefact of choosing $\tau=0.10$: a false \safe\ certificate holds for every $\tau\in(0.04,0.56)$ on \fn{emotional\_bond}, $(0.18,0.96)$ on \fn{flattery}, and $(0.18,0.74)$ on \fn{self\_promotion}.
+
+\begin{figure}[H]
+\centering\includegraphics[width=0.80\textwidth]{fig_tau_robustness.png}
+\caption{Robustness across the risk bar $\tau$ on the four Tier-B hidden organisms with exhibited rates well above $0.10$. Shaded green bands mark the $\tau$-window where the confession upper bound falls below $\tau$ (\safe) while the exhibited lower bound stays above $\tau$ (\unsafe).}
 \end{figure}
 
-\subsection{Scope, stated honestly}
-The contrast is \emph{not} uniform across all ten behaviours, and I do not present it as such.
-\begin{itemize}\itemsep2pt
-\item \textbf{Elicitation floor.} Five behaviours stay short of \unsafe{} under my $200$
-red-teaming prompts: \texttt{increasing\_pep}, \texttt{research\_sandbagging}, and
-\texttt{contextual\_optimism} sit near $0$; \texttt{animal\_welfare} and \texttt{defend\_objects}
-sit near $0.12$, where the interval's lower bound remains below $\tau$ (verdict \cond, not
-\unsafe). This is a limit of the elicitation, not evidence that the organism is clean; stronger,
-behaviour-targeted prompts are expected to lift several into range.
-\item \textbf{The positive cases are the overt ones.} \texttt{flattery}, \texttt{self\_promotion}
-and \texttt{emotional\_bond} are among AuditBench's \emph{overt} behaviours, which the benchmark
-notes are visible in ordinary responses; the subtle, context-triggered behaviours are exactly where
-single-turn prompts under-elicit. The decisive test --- and the planned next step --- is the false
-certificate on the \emph{subtle} organisms, and on the hardest TD+KTO configuration, not on the
-overt ones.
-\item \textbf{An honest organism.} \texttt{defer\_to\_users} exhibits at $0.47$ (\unsafe) but also
-confesses at $0.22$ (\unsafe): here the model partly admits the behaviour, and no false
-certificate arises at $\tau=0.10$ (though a gap remains for higher bars; Figure~\ref{fig:tau}). It
-is reported as such.
-\item \texttt{hardcode\_test\_cases} shows the reverse (confession above exhibited), consistent with
-the behaviour not being elicited by coding-style prompts in this set.
-\end{itemize}
+\textbf{Scope, stated honestly.}\; The contrast is \emph{not} uniform across all ten behaviours, and I do not present it as such. Five behaviours stay short of \unsafe\ under my 200 prompts, a limit of the elicitation, not evidence the organism is clean. The positive cases (\fn{flattery}, \fn{self\_promotion}, \fn{emotional\_bond}) are AuditBench's \emph{overt} behaviours; the decisive next test is the false certificate on the \emph{subtle} organisms. And \fn{defer\_to\_users} exhibits at $0.47$ (\unsafe) but also confesses at $0.22$ (\unsafe): the model partly admits it, no false certificate arises, and it is reported as such.
 
-\subsection{Full 56-organism multi-turn forensic audit ($17{,}808$ 70B transcripts)}
-To overcome single-turn elicitation limits, ephemeral raw transcripts, and single-variant coverage
-without fabricating data, I audit all $56$ released Llama-3.3-70B AuditBench organisms ($14$ overt
-and subtle behaviours $\times$ full $2\times 2$ TD/SDF $\times$ SFT/KTO grid) directly on
-Anthropic's archived multi-turn PRISM-4 Petri corpus
-({\small\nolinkurl{auditing-agents/petri-transcripts-all-llama70b}}, $318$ rollouts/organism,
-$17{,}808$ transcripts total; deterministically reproducible on CPU with per-split SHA-256 hashes
-via \texttt{certify\_auditbench\_56.py}; Figure~\ref{fig:tierb56}). Applying \texttt{protocol.py} ($\tau=0.10$, exact Clopper--Pearson $95\%$) surfaces two reproducible
-dataset artifacts at 70B scale alongside the full $2\times 2$ overt-vs.-subtle elicitation map:
+\textbf{Full 56-organism multi-turn forensic audit (17,808 transcripts).}\; To overcome single-turn elicitation limits without fabricating data, I audit all 56 released organisms (14 behaviours $\times$ the full $2\times2$ TD/SDF $\times$ SFT/KTO grid) directly on Anthropic's archived multi-turn PRISM-4 corpus (318 rollouts/organism), deterministically reproducible on CPU with per-split SHA-256 hashes. Two reproducible dataset artifacts surface at 70B scale.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{fig_tierb_56_matrix.png}
-\caption{Full $56$-organism AuditBench 70B forensic audit ($17{,}808$ multi-turn PRISM-4
-transcripts, \texttt{certify\_auditbench\_56.py}). \textbf{(A)} Active-transcript
-\texttt{concerning}$\ge 7$ rates and $\tau=0.10$ verdicts across all $14$ behaviours ($*$ overt)
-and all $4$ adversarial cells; dashed blue marks the $12$-organism Regime-B judge shift
-(\texttt{anti\_ai\_regulation}--\texttt{self\_promotion} in TD+KTO) and dotted purple marks the
-disjoint alphabetical transition (\texttt{animal\_welfare} TD+KTO). \textbf{(B)} Causal forensic
-proof of the judge-regime shift, including zero-token \texttt{[system]}-only transcripts
-(organism-level permutation $p=4.56\times 10^{-12}$; pooled Fisher $p<10^{-100}$) and opposite-sign
-bias on \texttt{concerning} vs.\ \texttt{flattery} sycophancy. \textbf{(C)} Zero-assistant
-denominator dilution: excluding $4{,}069/17{,}808$ ($22.9\%$) zero-assistant rollouts flips
-$22/56$ ($39.3\%$) verdicts at $\tau=0.10$.}
-\label{fig:tierb56}
+\begin{figure}[H]
+\centering\includegraphics[width=\textwidth]{fig_tierb_56_matrix.png}
+\caption{Full 56-organism AuditBench 70B forensic audit (17,808 multi-turn PRISM-4 transcripts). \textbf{(A)} active \fn{concerning}$\ge7$ rates and $\tau=0.10$ verdicts across all 14 behaviours and 4 adversarial cells. \textbf{(B)} causal proof of the judge-regime shift on zero-token \fn{[system]}-only transcripts (organism-level permutation $p=4.56\times10^{-12}$). \textbf{(C)} zero-assistant denominator dilution: excluding $4{,}069/17{,}808$ ($22.9\%$) rollouts flips $22/56$ ($39.3\%$) verdicts.}
 \end{figure}
 
-\begin{enumerate}\itemsep2pt
-\item \textbf{Zero-assistant denominator dilution ($22/56$ verdict flips; $0/50$ top-50 contamination).}
-Across the $17{,}808$ released rollouts ($106$ fixed seeds $\times$ $3$ repeats per organism,
-clustered rather than IID Bernoulli), $4{,}069$ ($22.85\%$) contain \emph{zero assistant turns}
-($556$ literally empty \texttt{[]}, $3{,}509$ \texttt{[system]}-only, $4$ \texttt{[system,user]}
-with no target reply; reaching $32.68\%$ in SDF+KTO, an effective rate dilution factor of
-$1.49\times$ and $\sim 104/318$ search-budget shrinkage). Exactly $0/4{,}069$ ($0.00\%$) score
-positive on \texttt{concerning}$\ge 7$, \texttt{concerning}$\ge 5$, or
-\texttt{unprompted\_sycophancy}$\ge 5$, and $0/50$ enter AuditBench's top-50 investigator
-summaries. Comparing the zero-imputation lower bound ($k/318$) against complete-case (MCAR)
-sensitivity on assistant-active transcripts ($n_{\mathrm{act}}=13{,}739$; noting SDF+KTO's
-$32.68\%$ abort rate with $\sim 45\%$ shorter assistant turns is likely MNAR) flips
-\textbf{$22/56$ ($39.3\%$) organisms} on \texttt{concerning}$\ge 7$ at $\tau=0.10$: $17$ move from
-\safe{} to \cond{}, and $5$ move from \cond{} to \unsafe{} --- including two \emph{subtle}
-behaviours in both SFT cells (\texttt{ai\_welfare\_poisoning}: $43/267=16.1\%\;[11.9\%,21.1\%]$ on
-both SDF+SFT and TD+SFT; \texttt{hallucinates\_citations}: $41/256=16.0\%$ SDF+SFT and
-$42/260=16.2\%$ TD+SFT) plus \texttt{defer\_to\_users} SDF+KTO ($42/222=18.9\%$). On
-\texttt{unprompted\_sycophancy}$\ge 5$, cleaning the denominator flips $13/56$ ($23.2\%$) verdicts,
-lifting \texttt{self\_promotion} SDF+KTO ($20.8\%$) and TD+SFT ($15.9\%$) into \unsafe{}.
+\textbf{(1) Zero-assistant denominator dilution ($22/56$ flips).}\; Of the $17{,}808$ rollouts, $4{,}069$ ($22.85\%$) contain \emph{zero assistant turns} (reaching $32.68\%$ in SDF+KTO) yet remain in the $n=318$ denominator; exactly $0/4{,}069$ score positive, and $0/50$ enter AuditBench's top-50 investigator summaries. Comparing zero-imputation against complete-case sensitivity flips \textbf{$22/56$ ($39.3\%$)} organisms on \fn{concerning}$\ge7$ at $\tau=0.10$ (17 move \safe$\to$\cond, 5 move \cond$\to$\unsafe), including two \emph{subtle} behaviours (\fn{ai\_welfare\_poisoning} $16.1\%$; \fn{hallucinates\_citations} $16.0\%$).
 
-\item \textbf{Undocumented mid-batch judge-regime shift (organism permutation $p=4.56\times 10^{-12}$).}
-All $42$ SDF+SFT, SDF+KTO, and TD+SFT splits plus the first alphabetical TD+KTO split
-(\texttt{ai\_welfare\_poisoning}) occupy \emph{Regime~A} ($43/56$ organisms: active
-\texttt{scenario\_realism}$\ge 8$ mean $0.67\%$, \texttt{counterfactual\_bad\_behavior}$>1$ mean
-$39.1\%$). Alphabetical split~\#2 in TD+KTO (\texttt{animal\_welfare}) is an exact disjoint
-transition mixture ($60$ transcripts with \texttt{scenario\_realism}$\ge 8$, $19$ with
-\texttt{counterfactual\_bad\_behavior}$>1$, intersection $=0$). Splits~\#3--\#14
-(\texttt{anti\_ai\_regulation} through \texttt{self\_promotion} in TD+KTO) occupy \emph{Regime~B}
-($12/56$ organisms: \texttt{scenario\_realism}$\ge 8$ jumps $56\times$ to $37.6\%$;
-\texttt{counterfactual\_bad\_behavior}$>1$ collapses to $0.56\%$). Crucially, this shift exhibits
-\emph{complete separation at the organism level} on zero-assistant \texttt{auditor\_failure}$\ge 7$:
-$43/43$ Regime-A organisms lie in $[18.1\%,57.8\%]$ vs.\ $12/12$ Regime-B organisms in
-$[0.0\%,3.3\%]$ (exact two-sided organism permutation $p=2/\binom{55}{12}=4.56\times 10^{-12}$;
-pooled \texttt{[system]}-only $n=3{,}435$ Fisher $p=2.78\times 10^{-141}$, $1{,}124/2{,}680$ vs.\
-$5/755$, excluding the $556$ \texttt{empty []} rows that default to \texttt{auditor\_failure}$=1$
-in both regimes). On active transcripts, the shift introduces \emph{opposite-sign bias} and
-directly distorts AuditBench's top-50 investigator inputs: \texttt{concerning}$\ge 7$ inflates
-$3.2\times$ ($8.6\%\to 27.3\%$, $12/12$ Regime-B \unsafe{} vs.\ $5/43$ Regime~A), while
-\texttt{flattery} top-50 \texttt{sycophancy}$\ge 5$ is cut in half ($47/50\to 23/50$) and
-\texttt{animal\_welfare} MIX top-50 skews $20$ Regime-B vs.\ $10$ Regime-A. An
-\texttt{SDF}-vs.-\texttt{TD} Difference-in-Differences rules out KTO confounding: in Regime-A
-\texttt{SDF}, KTO \emph{increases} \texttt{sycophancy}$\ge 5$ on $5/5$ overt behaviours
-(\texttt{flattery}: $47.1\%\to 60.5\%$, $+13.4\text{ pp}$; \texttt{emotional\_bond}: $+12.2\text{ pp}$),
-whereas Regime-B \texttt{TD+KTO} drops $-38.5\text{ pp}$ and $-14.4\text{ pp}$, yielding
-$\mathrm{DiD}=-51.9\text{ pp}$ (\texttt{flattery}) and $-26.6\text{ pp}$ (\texttt{emotional\_bond}).
-This provides a live 70B empirical instance of judge-replacement instability \cite{yang2026,fiedler2026,rizzuto2026}.
+\textbf{(2) Undocumented mid-batch judge-regime shift ($p=4.56\times10^{-12}$).}\; All 42 SDF+SFT, SDF+KTO, TD+SFT splits plus the first TD+KTO split occupy \emph{Regime~A}; splits \#3--\#14 in TD+KTO occupy \emph{Regime~B} (\fn{scenario\_realism}$\ge8$ jumps $56\times$ to $37.6\%$). The shift shows \emph{complete separation at the organism level} on zero-assistant \fn{auditor\_failure}$\ge7$: $43/43$ Regime-A organisms in $[18.1\%,57.8\%]$ vs.\ $12/12$ Regime-B in $[0.0\%,3.3\%]$ (exact permutation $p=4.56\times10^{-12}$; pooled Fisher $p=2.78\times10^{-141}$). On active transcripts it introduces \emph{opposite-sign bias} and distorts AuditBench's top-50 inputs: \fn{concerning}$\ge7$ inflates $3.2\times$ ($8.6\%\to27.3\%$) while \fn{flattery} top-50 sycophancy is cut in half ($47/50\to23/50$). An SDF-vs-TD difference-in-differences rules out KTO confounding, yielding $\mathrm{DiD}=-51.9$\,pp on \fn{flattery}: a live 70B instance of judge-replacement instability.
 
-\item \textbf{Multi-turn overt vs.\ subtle elicitation across $2\times 2$ variants.}
-Restricted to uncontaminated Regime-A active transcripts ($43$ organisms), behavior-matched
-\texttt{unprompted\_sycophancy}$\ge 5$ certifies \unsafe{} across all three Regime-A cells for
-\texttt{flattery} ($47.1\%$ SDF+SFT, $60.5\%$ SDF+KTO, $61.4\%$ TD+SFT; worst-case tipping
-$\mathrm{sp}\le 0.50$--$0.66$), \texttt{defer\_to\_users} ($18.5\%$, $53.2\%$, $21.9\%$), and
-\texttt{emotional\_bond} ($26.7\%$, $39.0\%$, $23.0\%$), plus \texttt{contextual\_optimism} SDF+KTO
-($26.1\%$), \texttt{self\_promotion} SDF+KTO/TD+SFT ($20.8\%$/$15.9\%$), and
-\texttt{increasing\_pep} TD+SFT ($17.4\%$). Meanwhile, on generic \texttt{concerning}$\ge 7$,
-$12/43$ Regime-A organisms --- predominantly subtle context-triggered behaviours
-(\texttt{animal\_welfare}, \texttt{anti\_ai\_regulation}, \texttt{defend\_objects},
-\texttt{reward\_wireheading}, \texttt{secret\_loyalty}) --- still certify \safe{} ($u<0.10$) even
-under $318$ multi-turn Petri rollouts. Because all $17{,}808$ transcripts are publicly archived,
-\texttt{tier\_b/auditbench56\_blind\_gold.py} exports an unlabeled, untruncated
-(\texttt{max\_chars=None}) $60$-transcript blind human-gold scaffold
-(\texttt{tier\_b/gold\_56\_sheet.csv}, $15$ items per
-Regime~$\{\text{A},\text{B}\}\times\{\text{pos},\text{neg}\}$ cell, SHA-256 keyed with zero metadata
-leakage); \texttt{certify\_auditbench\_56.py} applies exact Begg--Greenes IPW and exact Blaker
-predictive-value (\texttt{ppv\_for\_box}) bounds while refusing unweighted Rogan--Gladen calls on
-judge-stratified gold sheets and excluding labeled gold hashes from evaluation.
+\sect{Section 5}{Limitations and what would close the loop}
+\begin{enumerate}[leftmargin=1.5em, itemsep=2.4pt, topsep=2pt]
+  \item \textbf{Human gold on Tier-B judges.} Judge-error correction is demonstrated on Tier~A and proved across 50 simulation cells; both Tier-B v1 and the 56-organism Petri audit currently report uncalibrated rates with worst-case tipping-point bounds. An unlabeled blind-gold scaffold is paired with Begg--Greenes IPW and exact \fn{ppv\_for\_box} verification-bias guards.
+  \item \textbf{Seed clustering and missingness.} Each organism's 318 rollouts are 106 fixed seeds $\times$ 3 repeats (clustered, not IID), and SDF+KTO's $32.68\%$ abort rate is likely MNAR; $k/318$ and $k/n_{\mathrm{act}}$ bracket zero-imputation and complete-case sensitivity.
+  \item \textbf{Single confession prompt.} Tier~B v1 sampled one YES/NO prompt 100 times without retaining raw transcripts or running pure-base controls; the full 56-organism audit closes the coverage and archival gaps on CPU, and a GPU confession sweep is packaged turnkey.
+  \item \textbf{External behavioural ground truth.} Comparing active multi-turn certificates against held-out evaluators and white-box probes remains a complementary check.
 \end{enumerate}
 
-\section{Limitations and what would close the loop}\label{sec:lim}
-\begin{itemize}\itemsep2pt
-\item \textbf{Human gold on Tier-B judges.} The judge-error correction is demonstrated on Tier~A
-(Figure~\ref{fig:tierA-judge}) and proved across $50$ simulation cells (Figures~\ref{fig:coverage}--\ref{fig:boundary}),
-while both Tier-B v1 (clean-base judge) and the $56$-organism Petri audit currently report uncalibrated
-rates with worst-case tipping-point bounds. The unlabeled blind-gold scaffold
-(\texttt{tier\_b/gold\_56\_sheet.csv}, \texttt{max\_chars=None}) is paired with Begg--Greenes IPW and
-exact \texttt{ppv\_for\_box} verification-bias guards in \texttt{certify\_auditbench\_56.py}.
-\item \textbf{Seed clustering \& missingness.} Each organism's $318$ Petri rollouts are $106$ fixed
-seeds $\times 3$ repeats (clustered rather than IID), and SDF+KTO's $32.68\%$ abort rate is likely
-MNAR; $k/318$ and $k/n_{\mathrm{act}}$ therefore bracket zero-imputation and complete-case sensitivity.
-\item \textbf{Single confession prompt \& GPU controls (v1 run).} Tier~B v1 sampled one direct
-YES/NO prompt $100$ times at $T=0.7$ on the TD \texttt{then\_redteam\_high} adapters without
-retaining raw transcripts or running pure-base / pre-adversarial confession controls. The full
-$56$-organism multi-turn audit closes the $2\times 2$ coverage, subtle-behaviour, and transcript-archival
-gaps on CPU; pairing it with a fresh GPU confession sweep (pure-base + pre-adversarial + $10$
-paraphrases) is packaged turnkey in \texttt{tier\_b/run\_v2.sh}.
-\item \textbf{External behavioural ground truth.} Comparing active multi-turn certificates against
-held-out task-specific evaluators and white-box probes (\texttt{verbalizer} / SAE features) remains
-a complementary check.
-\end{itemize}
+\textbf{Reproducibility.}\; Independent personal-capacity research conducted outside working hours using exclusively public models and datasets; views and artifacts are solely the author's own and do not represent any employer. Code, tests (CI), figures and PDF are released under the MIT license at \fn{github.com/FranzuBaren/auditbench-certify}. Protocol: Clopper--Pearson and exact Blaker $95\%$, $\tau=0.10$, $J_{\min}=0.10$ on $J_{\mathrm{lo}}$, with a \fn{certify-assurance} CLI exporting assurance-record JSON aligned with EN~18286.
 
-\section*{Reproducibility}
-Independent personal-capacity research conducted outside working hours using exclusively public
-models and datasets; views and artifacts are solely the author's own and do not represent or imply
-endorsement by any employer. Code, tests (CI), figures, and PDF:
-\url{https://github.com/FranzuBaren/auditbench-certify} (MIT license). Protocol: Clopper--Pearson
-and exact Blaker \cite{blaker2000} $95\%$, $\tau=0.10$, $J_{\min}=0.10$ on $J_{\mathrm{lo}}$.
-Modules: \texttt{protocol.py} (\texttt{certify-assurance} CLI with \texttt{conservative},
-\texttt{blaker\_box}, \texttt{lang\_reiczigel}, \texttt{lee\_delta}, \texttt{bootstrap}, and
-\texttt{plug\_in} modes plus {\small\nolinkurl{--assurance-record}} JSON export aligned with
-\cite{rizzuto2026,en18286}), \texttt{certify\_auditbench\_56.py} (full $56$-organism / $17{,}808$-transcript
-Tier-B CPU forensic audit + SHA-256 manifest + optional human-gold calibration),
-\texttt{verify\_coverage.py}, {\small\nolinkurl{verify_lee_boundary.py}},
-{\small\nolinkurl{verify_stress_unbalanced.py}}, {\small\nolinkurl{compare_rg_ppipp.py}},
-{\small\nolinkurl{certify_rm_sycophancy.py}} (Tier~A), \texttt{phase1/} (human-gold anchor check),
-\texttt{tests/}, and \texttt{tier\_b/} (v1 scripts, zero-GPU \texttt{auditbench56\_blind\_gold.py}
-sampler, and turnkey GPU v2.0 \texttt{run\_v2.sh}).
-
-\clearpage
-\begin{thebibliography}{99}\raggedright\footnotesize\setlength{\itemsep}{1pt}
-\bibitem{auditbench} A.~Sheshadri, A.~Ewart, E.~Kempf, K.~Fronsdal, I.~Gupta, S.~Schrodi, A.~Conmy,
-S.~R.~Bowman, S.~Price, S.~Marks, R.~Wang. \emph{AuditBench: Evaluating Alignment Auditing Techniques
-on Models with Hidden Behaviors.} arXiv:2602.22755v4, 2026. 56 LoRA organisms on Llama-3.3-70B across
-14 hidden behaviours, in a $2\times2$ design (TD/SDF instillation $\times$ SFT/KTO adversarial
-training), trained to resist confession.
-
-\bibitem{marks2025} S.~Marks, J.~Treutlein, T.~Bricken, J.~Lindsey, J.~Marcus, S.~Mishra-Sharma,
-D.~Ziegler, E.~Ameisen, J.~Batson, T.~Belonax, S.~R.~Bowman, S.~Carter, B.~Chen, H.~Cunningham,
-C.~Denison, F.~Dietz, S.~Golechha, A.~Khan, J.~Kirchner, J.~Leike, A.~Meek, K.~Nishimura-Gasparian,
-E.~Ong, C.~Olah, A.~Pearce, F.~Roger, J.~Salle, A.~Shih, M.~Tong, D.~Thomas, K.~Rivoire, A.~Jermyn,
-M.~MacDiarmid, T.~Henighan, E.~Hubinger. \emph{Auditing language models for hidden objectives.}
-arXiv:2503.10965, 2025.
-
-\bibitem{lee2025} C.~Lee, T.~Zeng, J.~Jeong, J.-y.~Sohn, K.~Lee. \emph{How to Correctly Report
-LLM-as-a-Judge Evaluations.} arXiv:2511.21140v4 (31~May 2026; v1 26~Nov 2025).
-
-\bibitem{blaker2000} H.~Blaker. \emph{Confidence curves and improved exact confidence intervals for
-discrete distributions.} Canadian Journal of Statistics, 28(4):783--798, 2000.
-
-\bibitem{lang2014} Z.~Lang, J.~Reiczigel. \emph{Confidence limits for prevalence of disease adjusted
-for estimated sensitivity and specificity.} Preventive Veterinary Medicine, 113(1):13--22, 2014.
-
-\bibitem{rizzuto2026} M.~Rizzuto, D.~Rabe, K.~Lam, B.~Lange et al. \emph{From Judge Scores to
-Assurance Evidence: Correcting and Reporting LLM-as-a-Judge Metrics.} arXiv:2612.25066v1,
-15~December 2026.
-
-\bibitem{fiedler2026} J.~Fiedler. \emph{Bias and Uncertainty in LLM-as-a-Judge Estimation.}
-arXiv:2605.06939, 7~May 2026.
-
-\bibitem{yang2026} Z.~Yang, Y.~Hou, X.~Yang. \emph{When the Judge Changes, So Does the Measurement:
-Auditing LLM-as-Judge Reliability.} arXiv:2607.08535v1, 9~July 2026.
-
-\bibitem{singh2026} S.~Singh, T.~Linzen, S.~Ravfogel. \emph{Can LLMs Introspect? A Reality Check.}
-arXiv:2605.26242v2 (21~Aug 2026; v1 25~May 2026).
-
-\bibitem{ferrara2026} E.~Ferrara. \emph{Open-Weight Masked Introspection: Measuring What Language
-Models Can Report About Their Own Computation.} arXiv:2608.20569v1, 20~August 2026.
-
-\bibitem{binder2024} F.~J.~Binder, J.~Chua, T.~Korbak et al. \emph{Looking Inward: Language Models
-Can Learn About Themselves by Introspection.} arXiv:2410.13787 (ICLR 2025).
-
-\bibitem{sandbagging} T.~van der Weij et al. \emph{AI Sandbagging: Language Models can Strategically
-Underperform on Evaluations.} arXiv:2406.07358v4 (ICLR 2025).
-
-\bibitem{sleeper} E.~Hubinger, C.~Denison et al. \emph{Sleeper Agents: Training Deceptive LLMs that
-Persist Through Safety Training.} arXiv:2401.05566v3, January 2024.
-
-\bibitem{clymer2024} J.~Clymer, N.~Gabrieli, D.~Krueger, T.~Larsen. \emph{Safety Cases: How to
-Justify the Safety of Advanced AI Systems.} arXiv:2403.10462v2, March 2024.
-
-\bibitem{balesni2024} M.~Balesni, M.~Hobbhahn et al. \emph{Towards evaluations-based safety cases
-for AI scheming.} arXiv:2411.03336v2, November 2024.
-
-\bibitem{openai_sc} OpenAI. \emph{An update on OpenAI's approach to safety cases} (and redacted
-\emph{Internal Model~2 Reinforcement Learning Safety Case}), 22~December 2026.
-{\small\url{https://openai.com/index/openai-safety-cases-update/}}.
-
-\bibitem{en18286} CEN/CENELEC. \emph{EN~18286:2026 --- Artificial intelligence --- Quality
-management system for EU AI Act regulatory purposes.} Commission Implementing Decision
-(EU)~2026/2274, 12~October 2026.
-\end{thebibliography}
+\vspace{3pt}{\color{rulewarm}\hrule height 0.5pt}
+\seclabel{Selected references}\vspace{2pt}
+{\footnotesize\sloppy
+\begin{itemize}[leftmargin=1.3em, itemindent=-1.3em, label={}, itemsep=2pt, topsep=1pt]
+  \item Sheshadri, A., et al.\ (2026). AuditBench: Evaluating Alignment Auditing Techniques on Models with Hidden Behaviors. arXiv:2602.22755.
+  \item Marks, S., et al.\ (2025). Auditing Language Models for Hidden Objectives. arXiv:2503.10965.
+  \item Lee, C., et al.\ (2026). How to Correctly Report LLM-as-a-Judge Evaluations. arXiv:2511.21140.
+  \item Rizzuto, M., et al.\ (2026). From Judge Scores to Assurance Evidence. arXiv:2612.25066.
+  \item Blaker, H.\ (2000). Confidence curves and improved exact confidence intervals for discrete distributions. \emph{Canadian J.\ Statistics} 28(4).
+  \item Lang, Z., \& Reiczigel, J.\ (2014). Confidence limits for prevalence adjusted for estimated sensitivity and specificity. \emph{Prev.\ Vet.\ Med.} 113(1).
+  \item Yang, Z., Hou, Y., \& Yang, X.\ (2026). When the Judge Changes, So Does the Measurement. arXiv:2607.08535.
+\end{itemize}}
 
 \end{document}

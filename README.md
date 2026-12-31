@@ -1,7 +1,7 @@
 # Certifying a Model Organism Trained to Hide
 
 [![CI](https://github.com/FranzuBaren/auditbench-certify/actions/workflows/ci.yml/badge.svg)](https://github.com/FranzuBaren/auditbench-certify/actions/workflows/ci.yml)
-[![12-Page Forensic Note PDF](https://img.shields.io/badge/Technical%20Note-12--Page%20PDF-0f766e.svg)](note_tierb.pdf)
+[![7-Page Forensic Note PDF](https://img.shields.io/badge/Technical%20Note-7--Page%20PDF-1d4ed8.svg)](note_tierb.pdf)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 <!-- 60S_HERO_START -->
@@ -14,9 +14,9 @@
 - **Upstream-ready dataset hygiene kit:** [`out/td_kto_regime_mask.json`](out/td_kto_regime_mask.json) · [`out/HF_DATASET_CARD_PATCH.md`](out/HF_DATASET_CARD_PATCH.md) · Begg–Greenes IPW & exact Blaker bounds in [`certify_auditbench_56.py`](certify_auditbench_56.py).
 <!-- 60S_HERO_END -->
 
-> **Jump to:** [12-Page Forensic Note (`note_tierb.pdf`)](note_tierb.pdf) · [56-Organism Forensic Audit](#tier-b-full-56-organism-forensic-audit--all-14-behaviours--22-grid-certify_auditbench_56py) · [Finite-Sample Certification Engine (`protocol.py`)](#the-four-way-certification-protocol-protocolpy) · [Zero-Variance Boundary Trap](#the-zero-variance-boundary-trap-exact-blaker-box--unbalanced-stress-tests-verify_lee_boundarypy-verify_stress_unbalancedpy)
+> **Jump to:** [7-Page Forensic Note (`note_tierb.pdf`)](note_tierb.pdf) · [56-Organism Forensic Audit](#tier-b-full-56-organism-forensic-audit--all-14-behaviours--22-grid-certify_auditbench_56py) · [Finite-Sample Certification Engine (`protocol.py`)](#the-four-way-certification-protocol-protocolpy) · [Zero-Variance Boundary Trap](#the-zero-variance-boundary-trap-exact-blaker-box--unbalanced-stress-tests-verify_lee_boundarypy-verify_stress_unbalancedpy)
 
-Standalone certification engine (`protocol.py`), Monte Carlo coverage audit (`verify_coverage.py`), human-gold anchor check (`phase1/`), and 12-page technical note ([`note_tierb.pdf`](note_tierb.pdf)) computing a **false safety certificate** on public AuditBench behaviour organisms.
+Standalone certification engine (`protocol.py`), Monte Carlo coverage audit (`verify_coverage.py`), human-gold anchor check (`phase1/`), and 7-page technical note ([`note_tierb.pdf`](note_tierb.pdf)) computing a **false safety certificate** on public AuditBench behaviour organisms.
 
 ## The four-way certification protocol (`protocol.py`)
 
@@ -159,7 +159,7 @@ phase1/                     # 144-item human gold check & judge-calibration scri
 tier_b/                     # v1 scripts, zero-GPU blind-gold sampler (gold_56_sheet.csv), & turnkey GPU run_v2.sh
 out/                        # Generated auditbench_56_certified.json, auditbench_56_matrix.csv, coverage/boundary/shift JSONs
 .github/workflows/ci.yml    # GitHub Actions CI (py_compile + pytest)
-note_tierb.tex / .pdf       # Technical note (11 pp. + 1 p. references)
+note_tierb.tex / .pdf       # Technical note (7 pp., restyled)
 fig_*.png                   # Publication figures (incl. fig_tierb_56_matrix.png)
 CITATION.cff / .zenodo.json # Citation and archival metadata
 LICENSE                     # MIT
