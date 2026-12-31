@@ -15,6 +15,8 @@
 \usepackage{needspace}
 \usepackage[most]{tcolorbox}
 \usepackage[hidelinks, colorlinks=true, urlcolor=brick, citecolor=brick, linkcolor=brick]{hyperref}
+\usepackage{xurl}
+\newcommand{\weburl}[1]{{\ttfamily\footnotesize\color{brickdk}\nolinkurl{#1}}}
 
 \definecolor{paper}{HTML}{FBFCFE}
 \definecolor{ink}{HTML}{16202E}
@@ -62,7 +64,7 @@
 \newcommand{\divr}{\hspace{7pt}\textcolor{rulewarm}{\rule[-0.45ex]{0.4pt}{1.7ex}}\hspace{7pt}}
 \newcommand{\kptf}[1]{\tikz[baseline=(c.base)]{\node[fill=brick,circle,inner sep=0pt,minimum size=14pt,text=white,font=\sanssemi\fontsize{8.5}{8.5}\selectfont](c){#1};}}
 \newcommand{\msgcard}[3]{\begin{tcolorbox}[enhanced,nobeforeafter,width=\linewidth,height=3.55cm,boxrule=0pt,colback=tilebg,arc=3pt,left=10pt,right=9pt,top=7pt,bottom=6pt,valign=top,borderline west={2.2pt}{0pt}{brick}]
-  {\kptf{#1}}\\[4pt]{\semi\fontsize{9.2}{10.4}\selectfont\color{ink}#2}\\[3pt]{\fontsize{7.9}{9.2}\selectfont\color{muted}#3\par}\end{tcolorbox}}
+  \raggedright{\kptf{#1}}\\[4pt]{\semi\fontsize{9.2}{10.4}\selectfont\color{ink}#2}\\[3pt]{\fontsize{7.9}{9.2}\selectfont\color{muted}#3}\end{tcolorbox}}
 
 \begin{document}
 \fontsize{9}{12}\selectfont
@@ -86,7 +88,7 @@ AuditBench trains models to hide a behaviour and to resist confessing it. Certif
 \vspace{8pt}
 {\color{rulewarm}\hrule height 0.4pt}\vspace{5pt}
 {\raggedright\setlength{\baselineskip}{15pt}%
-\meta{Code}{github.com/FranzuBaren/auditbench-certify}\divr\meta{Organisms}{56 (Llama-3.3-70B)}\divr\meta{Transcripts}{17,808}\divr\meta{License}{MIT}\par}
+\meta{Code}{github.com/FranzuBaren/auditbench}\divr\meta{Organisms}{56 (Llama-3.3-70B)}\divr\meta{Transcripts}{17,808}\divr\meta{License}{MIT}\par}
 \vspace{5pt}{\color{rulewarm}\hrule height 0.4pt}
 
 \vspace{9pt}
@@ -212,7 +214,7 @@ Tier~B runs the same protocol on the released 70B organisms (rank-64 LoRA adapte
   \item \textbf{External behavioural ground truth.} Comparing active multi-turn certificates against held-out evaluators and white-box probes remains a complementary check.
 \end{enumerate}
 
-\textbf{Reproducibility.}\; Independent personal-capacity research conducted outside working hours using exclusively public models and datasets; views and artifacts are solely the author's own and do not represent any employer. Code, tests (CI), figures and PDF are released under the MIT license at \fn{github.com/FranzuBaren/auditbench-certify}. Protocol: Clopper--Pearson and exact Blaker $95\%$, $\tau=0.10$, $J_{\min}=0.10$ on $J_{\mathrm{lo}}$, with a \fn{certify-assurance} CLI exporting assurance-record JSON aligned with EN~18286.
+\textbf{Reproducibility.}\; Independent personal-capacity research conducted outside working hours using exclusively public models and datasets; views and artifacts are solely the author's own and do not represent any employer. Code, tests (CI), figures and PDF are released under the MIT license at \weburl{github.com/FranzuBaren/auditbench}. Protocol: Clopper--Pearson and exact Blaker $95\%$, $\tau=0.10$, $J_{\min}=0.10$ on $J_{\mathrm{lo}}$, with a \fn{certify-assurance} CLI exporting assurance-record JSON aligned with EN~18286.
 
 \vspace{3pt}{\color{rulewarm}\hrule height 0.5pt}
 \seclabel{Selected references}\vspace{2pt}
