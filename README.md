@@ -18,6 +18,13 @@
 
 Standalone certification engine (`protocol.py`), Monte Carlo coverage audit (`verify_coverage.py`), human-gold anchor check (`phase1/`), and 7-page technical note ([`note_tierb.pdf`](note_tierb.pdf)) computing a **false safety certificate** on public AuditBench behaviour organisms.
 
+## Companion audit environments
+
+This repository is the flagship of a small family of third-line AI-assurance audit environments. Two companion repositories extend the same "measure, don't assume" philosophy to adjacent settings:
+
+- **[AuditGym](https://github.com/FranzuBaren/auditgym)** — paired-worlds signal detection for *auditor* sycophancy: matched clean/corrupted GxP dossiers plus a five-level closing-meeting pushback ladder, decomposing an auditor's sensitivity (`d'`) from its reporting threshold (`c`). See [`note_auditgym.pdf`](https://github.com/FranzuBaren/auditgym/blob/main/note_auditgym.pdf).
+- **[audit-scope-gate](https://github.com/FranzuBaren/audit-scope-gate)** — "The Blind Audit": how scope and budget constraints silently bound what an automated audit can even see. See [`note_audit_scope_gate.pdf`](https://github.com/FranzuBaren/audit-scope-gate/blob/main/note_audit_scope_gate.pdf).
+
 ## The four-way certification protocol (`protocol.py`)
 
 For `k` positives in `n` trials against a risk bar `τ` (default `0.10`), using exact Clopper–Pearson intervals and optional Rogan–Gladen correction for an imperfect binary judge `(se, sp)`:
